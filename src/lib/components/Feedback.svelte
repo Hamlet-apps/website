@@ -66,7 +66,7 @@
 	const app = $derived(apps[appId ?? 'th']);
 	const example = $derived(app.example);
 
-	const reportBuildings: AppId[] = ['th', 'pv', 'sb', 'web'];
+	const reportBuildings: AppId[] = ['th', 'pv', 'sb', 'po', 'web'];
 	// Feature requests go to each building's own board. The website has none.
 	const boards = (['th', 'pv'] as const).map((id) => ({ id, url: apps[id].featureBoard }));
 
@@ -321,6 +321,12 @@
 									<span class="tile-label">
 										<span class="tile-name">Switchboard</span>
 										<span class="tile-text">Workflows between buildings</span>
+									</span>
+								{:else if id === 'po'}
+									<Emblem building="post-office" size={44} />
+									<span class="tile-label">
+										<span class="tile-name">Post Office</span>
+										<span class="tile-text">Email, Telegram and notifications</span>
 									</span>
 								{:else}
 									<svg

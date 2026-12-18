@@ -3,7 +3,7 @@
  * Shared by the form and the server endpoint, so both apply the same rules.
  */
 
-export type AppId = 'th' | 'pv' | 'sb' | 'web';
+export type AppId = 'th' | 'pv' | 'sb' | 'po' | 'web';
 
 export interface FeedbackApp {
 	name: string;
@@ -91,6 +91,32 @@ export const apps: Record<AppId, FeedbackApp> = {
 				'Open a workflow and click a step after the trigger',
 				'Drag a field from the Input list',
 				'Drop it on a setting'
+			]
+		}
+	},
+	po: {
+		name: 'Post Office',
+		areas: [
+			'Writing a campaign',
+			'App templates',
+			'Sending and the outbox',
+			'Telegram and commands',
+			'Notifications',
+			'People, lists and sign-up',
+			'Connecting a building',
+			'Settings',
+			'Somewhere else'
+		],
+		example: {
+			title: 'Ukrainian tab of a campaign sends the English text',
+			doing:
+				'I wrote the spring newsletter in English and Ukrainian, picked the Members list and pressed Send now.',
+			happened: 'People whose language is Ukrainian got the English email.',
+			expected: 'Each person gets the email in their own language',
+			steps: [
+				'Create a campaign and fill in the English and Ukrainian tabs',
+				'Pick a list with a person whose language is Ukrainian',
+				'Send it and open that person’s row in the outbox'
 			]
 		}
 	},
@@ -187,6 +213,7 @@ export const appSlugs: Record<AppId, string> = {
 	th: 'town-hall',
 	pv: 'pavilion',
 	sb: 'switchboard',
+	po: 'post-office',
 	web: 'website'
 };
 
