@@ -8,6 +8,7 @@ const defaultRepos: Record<AppId, string> = {
 	th: 'Collert/town_hall',
 	pv: 'Collert/Pavilion',
 	sb: 'Hamlet-apps/Switchboard',
+	po: 'Hamlet-apps/Post-Office',
 	web: 'Hamlet-apps/website'
 };
 
@@ -15,6 +16,7 @@ const repoEnv: Record<AppId, string> = {
 	th: 'GITHUB_REPO_TOWN_HALL',
 	pv: 'GITHUB_REPO_PAVILION',
 	sb: 'GITHUB_REPO_SWITCHBOARD',
+	po: 'GITHUB_REPO_POST_OFFICE',
 	web: 'GITHUB_REPO_WEBSITE'
 };
 

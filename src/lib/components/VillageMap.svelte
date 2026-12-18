@@ -3,6 +3,7 @@
 	import { pushState } from '$app/navigation';
 	import { page } from '$app/state';
 	import Pavilion from '#lib/buildings/Pavilion.svelte';
+	import PostOffice from '#lib/buildings/PostOffice.svelte';
 	import Switchboard from '#lib/buildings/Switchboard.svelte';
 	import TownHall from '#lib/buildings/TownHall.svelte';
 	import Emblem from '#lib/components/Emblem.svelte';
@@ -20,10 +21,10 @@
 
 	let { feedback }: Props = $props();
 
-	type BuildingId = 'th' | 'pv' | 'sb' | 'bt' | 'bk' | 'gt';
+	type BuildingId = 'th' | 'pv' | 'sb' | 'po' | 'bt' | 'bk' | 'gt';
 	type WindowId = BuildingId | 'welcome' | 'guide';
 
-	// Everything on the map is placed in map pixels: the 960×640 art drawn at 3×.
+	// Everything on the map is placed in map pixels: the 960×720 art drawn at 3×.
 	// Buildings are listed back to front.
 	const buildings: {
 		id: BuildingId;
@@ -79,6 +80,15 @@
 			y: 1182,
 			w: 258,
 			h: 168
+		},
+		{
+			id: 'po',
+			label: 'Post Office, email, Telegram and notifications',
+			img: 'post-office',
+			x: 2058,
+			y: 1194,
+			w: 450,
+			h: 396
 		}
 	];
 
@@ -91,8 +101,28 @@
 			kind: 'Workflows between buildings',
 			x: 948,
 			y: 1150
+		},
+		{
+			building: 'post-office',
+			name: 'Post Office',
+			kind: 'Email, Telegram and push',
+			x: 2112,
+			y: 1326
 		}
 	] as const;
+
+	// Paper planes leave the Post Office's mast for the buildings it sends mail for, and
+	// one heads out over the sea. In map pixels; `lift` is how high the arc climbs.
+	const flights = [
+		{ id: 'th', to: [1230, 560], lift: 420, delay: 0 },
+		{ id: 'pv', to: [1740, 560], lift: 300, delay: -3.1 },
+		{ id: 'sea', to: [3000, 820], lift: 260, delay: -6.2 }
+	].map((flight) => {
+		const [x1, y1] = [2346, 1197];
+		const [x2, y2] = flight.to;
+		const d = `M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - flight.lift} ${x2} ${y2}`;
+		return { ...flight, d, east: x2 > x1 };
+	});
 
 	// Telegraph wires from the Switchboard's mast to the buildings it connects, in map
 	// pixels. Each sags like a real wire; `calls` are the lights that travel along it.
@@ -137,11 +167,15 @@
 		[1275, 1263, 0.75, -0.65],
 		[1722, 1269, 1.2, -0.57],
 		[1410, 1563, 2.1, -1.84],
-		[1350, 1563, 1.2, -0.11]
+		[1350, 1563, 1.2, -0.11],
+		[1935, 1410, 1.5, -0.4],
+		[2238, 1545, 1.8, -1.2]
 	];
+	// The sprite sheet has this many villagers; longer lists start over.
+	const VILLAGER_ROWS = 24;
 
 	// How far the map can be dragged from centre, in px.
-	const PAN = { minX: -1080, maxX: 1080, minY: -700, maxY: 620 };
+	const PAN = { minX: -1080, maxX: 1080, minY: -900, maxY: 620 };
 	const DRAG_THRESHOLD = 6;
 	const MIN_LOADING_MS = 900;
 	const MAX_LOADING_MS = 9000;
@@ -308,7 +342,7 @@
 			{/each}
 
 			<img class="layer" src="/img/village/overlay.png" alt="" draggable="false" />
-			<svg class="wires" viewBox="0 0 2880 1920" aria-hidden="true">
+			<svg class="wires" viewBox="0 0 2880 2160" aria-hidden="true">
 				{#each wires as wire (wire.id)}
 					<path d={wire.d} />
 				{/each}
@@ -323,6 +357,21 @@
 					></div>
 				{/each}
 			{/each}
+			{#each flights as flight (flight.id)}
+				<div
+					class="plane"
+					class:east={flight.east}
+					aria-hidden="true"
+					style:offset-path="path('{flight.d}')"
+					style:animation-delay="{flight.delay}s"
+				>
+					<svg viewBox="0 0 10 8" width="30" height="24" shape-rendering="crispEdges">
+						<path d="M0 4L10 0L8 8L6 5L4 7L4 5Z" fill="#2c2430" />
+						<path d="M2 4L9 1L5 4Z" fill="#fffdf2" />
+						<path d="M9 1L7 6L6 4Z" fill="#cfd6dc" />
+					</svg>
+				</div>
+			{/each}
 			<div class="windmill" aria-hidden="true"></div>
 			{#each villagers as [x, y, duration, delay], i (i)}
 				<div
@@ -330,7 +379,7 @@
 					aria-hidden="true"
 					style:left="{x}px"
 					style:top="{y}px"
-					style:background-position-y="{-30 * i}px"
+					style:background-position-y="{-30 * (i % VILLAGER_ROWS)}px"
 					style:animation-duration="{duration}s"
 					style:animation-delay="{delay}s"
 				></div>
@@ -436,6 +485,10 @@
 		<Window label="Switchboard" size="large" onclose={close}>
 			<Switchboard embedded />
 		</Window>
+	{:else if showing === 'po'}
+		<Window label="Post Office" size="large" onclose={close}>
+			<PostOffice embedded />
+		</Window>
 	{/if}
 
 	{#each upcomingBuildings as building (building.id)}
@@ -503,7 +556,7 @@
 		left: -1440px;
 		top: -960px;
 		width: 2880px;
-		height: 1920px;
+		height: 2160px;
 		transition: transform 0.35s ease-out;
 	}
 	.dragging .map {
@@ -518,7 +571,7 @@
 		left: 0;
 		top: 0;
 		width: 2880px;
-		height: 1920px;
+		height: 2160px;
 	}
 	.ship {
 		position: absolute;
@@ -577,7 +630,7 @@
 		left: 0;
 		top: 0;
 		width: 2880px;
-		height: 1920px;
+		height: 2160px;
 		pointer-events: none;
 		shape-rendering: crispEdges;
 	}
@@ -616,7 +669,50 @@
 			opacity: 0;
 		}
 	}
-	.paused :is(.ship, .windmill, .villager, .call) {
+	/* The Post Office's paper planes. */
+	.plane {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 30px;
+		height: 24px;
+		offset-rotate: 0deg;
+		offset-distance: 0%;
+		opacity: 0;
+		pointer-events: none;
+		animation: plane 9.3s steps(90) infinite;
+	}
+	.plane svg {
+		display: block;
+		animation: flutter 0.9s step-end infinite;
+	}
+	.plane.east svg {
+		scale: -1 1;
+	}
+	@keyframes plane {
+		0% {
+			offset-distance: 0%;
+			opacity: 0;
+		}
+		4%,
+		62% {
+			opacity: 1;
+		}
+		70%,
+		100% {
+			offset-distance: 100%;
+			opacity: 0;
+		}
+	}
+	@keyframes flutter {
+		0% {
+			translate: 0 0;
+		}
+		50% {
+			translate: 0 3px;
+		}
+	}
+	.paused :is(.ship, .windmill, .villager, .call, .plane, .plane svg) {
 		animation-play-state: paused;
 	}
 
@@ -888,7 +984,8 @@
 		.blocks span {
 			animation: none;
 		}
-		.call {
+		.call,
+		.plane {
 			display: none;
 		}
 	}

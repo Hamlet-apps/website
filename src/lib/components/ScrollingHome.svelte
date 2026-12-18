@@ -5,7 +5,7 @@
 	import { faq, links, upcomingBuildings } from '#lib/content.ts';
 
 	const sceneAlt =
-		'The Hamlet village on its island: Town Hall with a clock tower, the Pavilion tavern, cottages, a windmill and a boat at the dock.';
+		'The Hamlet village on its island: Town Hall with a clock tower, the Pavilion tavern, cottages, a windmill, a boat at the dock, and the Post Office, a giant red pillar box, on the headland.';
 
 	let innerWidth = $state<number>();
 	let innerHeight = $state<number>();
@@ -212,6 +212,31 @@
 					</a>
 				</div>
 			</article>
+			<article id="post-office" class="building building--post-office">
+				<div class="building-head">
+					<Emblem building="post-office" />
+					<div>
+						<h3>Post Office</h3>
+						<p class="kind">Email, Telegram and notifications</p>
+					</div>
+				</div>
+				<p class="pitch">
+					Write a message once and it reaches each person their way: in their language, by email,
+					Telegram or a notification, and only if they said yes. The other buildings send their
+					receipts and reminders through it.
+				</p>
+				<ul class="arrow-list">
+					<li>Newsletters built from blocks, with a report afterwards</li>
+					<li>Restyle the emails Town Hall and Pavilion send</li>
+					<li>A Telegram bot whose commands start workflows</li>
+					<li>Consent, preferences and bounces looked after</li>
+				</ul>
+				<div>
+					<a class="btn btn--lg btn--teal" href="/post-office">
+						Visit Post Office <span aria-hidden="true">→</span>
+					</a>
+				</div>
+			</article>
 		</div>
 	</section>
 
@@ -268,6 +293,7 @@
 				<a href="#town-hall">Town Hall</a>
 				<a href="#pavilion">Pavilion</a>
 				<a href="#switchboard">Switchboard</a>
+				<a href="#post-office">Post Office</a>
 				<a href="#self-host">Self-host</a>
 				<a href={links.github}>GitHub</a>
 				<a href="/feedback">Give feedback</a>
@@ -433,7 +459,7 @@
 		left: 50%;
 		top: 50%;
 		width: 960px;
-		height: 640px;
+		height: 720px;
 		margin: -312px 0 0 -480px;
 		image-rendering: pixelated;
 		pointer-events: none;
@@ -566,6 +592,30 @@
 	}
 	.building--switchboard .kind {
 		color: #cfc2e4;
+	}
+	/* Post Office is an airmail envelope: paper, a striped edge and a postmark. */
+	.building--post-office {
+		position: relative;
+		background:
+			repeating-linear-gradient(
+					-45deg,
+					#0b7a85 0 14px,
+					#f3f0eb 14px 24px,
+					#ee8a5a 24px 38px,
+					#f3f0eb 38px 48px
+				)
+				top / 100% 10px no-repeat,
+			radial-gradient(circle at 100% 100%, #ffd2b5 0 86px, transparent 87px),
+			#f3f0eb;
+		color: #1b1f2a;
+		padding-top: 30px;
+	}
+	.building--post-office .kind {
+		color: #085e66;
+	}
+	.btn--teal {
+		background: #0b7a85;
+		color: #fff;
 	}
 	.btn--pink {
 		background: #ff4f8b;
