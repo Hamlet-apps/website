@@ -1,7 +1,9 @@
 <!--
-  Ported from the "TownHall" artboard of the Hamlet website design.
-  The markup is a direct port, so styling is still inline; pull repeated
-  patterns into components and classes as this page gets worked on.
+  Town Hall's page. The hero is the square on a festival day: bunting, the
+  tower clock and a sign-up sheet. The rooms below it are ported from the
+  "TownHall" artboard of the Hamlet website design, so their styling is still
+  inline; pull repeated patterns into components and classes as they get
+  worked on.
 -->
 <script lang="ts">
 	interface Props {
@@ -10,150 +12,132 @@
 	}
 
 	let { embedded = false }: Props = $props();
+
+	/* Bunting: flags hang from a string that sags between posts 240px apart. */
+	const flagColours = ['#F6E9D2', '#F4A93B', '#E2604B', '#96D0EC'];
+	const sag = (x: number) => 5 + 80 * (x / 240) * (1 - x / 240);
+	const flags = Array.from({ length: 8 }, (_, i) => {
+		const left = 3 + i * 30;
+		const right = left + 24;
+		const tip = sag(left + 12) + 22;
+		return {
+			points: `${left},${sag(left)} ${right},${sag(right)} ${left + 12},${tip}`,
+			fill: flagColours[i % flagColours.length]
+		};
+	});
+
+	const sheet = [
+		{ role: 'Greeters', names: ['Olena', 'Marc'] },
+		{ role: 'Food court', names: ['Sofia', 'Dmytro', ''] },
+		{ role: 'Set-up crew', names: ['Ana', ''] }
+	];
+	const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 </script>
 
 <div style="font-family: var(--font-body); color: #2C2430; background: #F2E4C8">
-	<header style="position: relative; height: 300px; overflow: hidden; background: #96D0EC">
-		<img
-			src="/img/town-hall/01-front-town-hall-cream-wooden.png"
-			alt="The front of Town Hall: a cream wooden hall with a navy roof, a clock tower and the Town Hall emblem above its arched door."
-			style="position: absolute; left: 50%; top: 0; width: 1440px; height: 300px; margin-left: -720px; image-rendering: pixelated"
-		/>
+	<header class="hero">
+		<svg class="bunting" width="100%" height="52" aria-hidden="true">
+			<defs>
+				<pattern id="th-bunting" width="240" height="52" patternUnits="userSpaceOnUse">
+					<path d="M0 5 Q120 45 240 5" fill="none" stroke="#F6E9D2" stroke-width="2" />
+					{#each flags as flag (flag.points)}
+						<polygon points={flag.points} fill={flag.fill} />
+					{/each}
+				</pattern>
+			</defs>
+			<rect width="100%" height="52" fill="url(#th-bunting)" />
+		</svg>
 		{#if !embedded}
-			<a
-				href="/"
-				style="position: absolute; left: 12px; top: 12px; min-height: 44px; box-sizing: border-box; padding: 8px 14px; background: #FFF6DC; color: #2C2430; border: 3px solid #2C2430; box-shadow: 3px 3px 0 rgba(44, 36, 48, 0.45); cursor: pointer; font-family: var(--font-pixel); font-size: 17px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px"
-				><span aria-hidden="true">←</span> Hamlet</a
-			>
+			<a class="back" href="/"><span aria-hidden="true">←</span> Hamlet</a>
 		{/if}
-	</header>
-	<div
-		aria-hidden="true"
-		style="height: 14px; background: repeating-linear-gradient(90deg, #7A5A3C 0 46px, #5E4630 46px 49px); border-top: 3px solid #2C2430; border-bottom: 3px solid #2C2430"
-	></div>
-	<section
-		style="background: repeating-linear-gradient(90deg, #F2E4C8 0 22px, #ECDBBB 22px 24px); padding: 30px 16px 36px"
-	>
-		<div
-			style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px"
-		>
-			<div style="display: flex; flex-wrap: wrap; gap: 26px 36px; align-items: center">
-				<div
-					style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 18px"
-				>
-					<div style="display: flex; align-items: center; gap: 14px">
-						<svg
-							viewBox="0 0 64 64"
-							width="52"
-							height="52"
-							aria-hidden="true"
-							style="flex: none; display: block"
-							><rect width="64" height="64" rx="17" fill="#2b3a67"></rect><path
-								d="M10.5 27L32 11.5L53.5 27Z"
-								fill="#f6e9d2"
-								stroke="#f6e9d2"
-								stroke-width="3"
-								stroke-linejoin="round"
-							></path><rect x="15" y="27" width="34" height="25" rx="2.5" fill="#f6e9d2"
-							></rect><circle cx="32" cy="27.5" r="7.2" fill="#2b3a67"></circle><path
-								d="M32 23.6V27.5L34.8 29.4"
-								fill="none"
-								stroke="#f6e9d2"
-								stroke-width="2"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-							></path><path d="M27.5 52V43.5A4.5 4.5 0 0 1 36.5 43.5V52Z" fill="#2b3a67"
-							></path></svg
-						>
-						<div>
-							<h1
-								style="margin: 0; font-family: var(--font-pixel); font-size: 40px; font-weight: 700; line-height: 1; color: #2C2430"
-							>
-								Town Hall
-							</h1>
-							<p
-								style="margin: 4px 0 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5A4E5C"
-							>
-								A Hamlet building
-							</p>
-						</div>
-					</div>
-					<p
-						style="margin: 0; font-family: var(--font-pixel); font-size: 24px; font-weight: 600; line-height: 1.25; color: #2B3A67; max-width: 30ch"
+		<div class="hero-inner">
+			<div class="hero-text">
+				<div class="name">
+					<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"
+						><rect width="64" height="64" rx="17" fill="#f6e9d2"></rect><path
+							d="M10.5 27L32 11.5L53.5 27Z"
+							fill="#2b3a67"
+							stroke="#2b3a67"
+							stroke-width="3"
+							stroke-linejoin="round"
+						></path><rect x="15" y="27" width="34" height="25" rx="2.5" fill="#2b3a67"
+						></rect><circle cx="32" cy="27.5" r="7.2" fill="#f6e9d2"></circle><path
+							d="M32 23.6V27.5L34.8 29.4"
+							fill="none"
+							stroke="#2b3a67"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+						></path><path d="M27.5 52V43.5A4.5 4.5 0 0 1 36.5 43.5V52Z" fill="#f6e9d2"></path></svg
 					>
-						Volunteer management for organizations that run on people.
-					</p>
-					<p
-						style="margin: 0; font-size: 16.5px; line-height: 1.6; color: #3B323D; max-width: 62ch"
-					>
-						Town Hall helps parishes, nonprofits and community groups plan events, staff them with
-						trained volunteers, and recognize the people who show up. Staff get a console to run all
-						of it, and they can plan events with Claude.
-					</p>
-					<ul
-						style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px"
-					>
-						<li
-							style="padding: 5px 10px; background: #EBDDB8; border: 3px solid #2C2430; font-family: var(--font-pixel); font-size: 15px; font-weight: 500; color: #2C2430"
-						>
-							Free and open source
-						</li>
-						<li
-							style="padding: 5px 10px; background: #EBDDB8; border: 3px solid #2C2430; font-family: var(--font-pixel); font-size: 15px; font-weight: 500; color: #2C2430"
-						>
-							Self-hosted
-						</li>
-						<li
-							style="padding: 5px 10px; background: #EBDDB8; border: 3px solid #2C2430; font-family: var(--font-pixel); font-size: 15px; font-weight: 500; color: #2C2430"
-						>
-							Six languages
-						</li>
-						<li
-							style="padding: 5px 10px; background: #EBDDB8; border: 3px solid #2C2430; font-family: var(--font-pixel); font-size: 15px; font-weight: 500; color: #2C2430"
-						>
-							Installs as an app
-						</li>
-					</ul>
-					<div style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px">
-						<a
-							href="https://github.com/Collert/town_hall"
-							style="min-height: 44px; box-sizing: border-box; padding: 8px 14px; background: #2B3A67; color: #F6E9D2; border: 3px solid #2C2430; box-shadow: 3px 3px 0 rgba(44, 36, 48, 0.45); cursor: pointer; font-family: var(--font-pixel); font-size: 17px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px"
-							>View on GitHub</a
-						><a
-							href="#th-start"
-							style="min-height: 44px; box-sizing: border-box; padding: 8px 14px; background: #FFF6DC; color: #2C2430; border: 3px solid #2C2430; box-shadow: 3px 3px 0 rgba(44, 36, 48, 0.45); cursor: pointer; font-family: var(--font-pixel); font-size: 17px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px"
-							>Quick start</a
-						>
+					<div>
+						<h1>Town Hall</h1>
+						<p class="kicker">A Hamlet building</p>
 					</div>
 				</div>
-				<div style="flex: none; margin: 0 auto; display: flex; gap: 14px; align-items: flex-end">
-					<div
-						style="background: #2C2430; padding: 8px 6px 12px; box-shadow: 4px 4px 0 rgba(44, 36, 48, 0.4)"
-					>
-						<img
-							src="/img/town-hall/02-town-hall-phone-event-page.webp"
-							alt="Town Hall on a phone: an event page with a Sign up for a role button."
-							loading="lazy"
-							style="display: block; width: 146px; height: 292px; image-rendering: auto; background: #EAF6F4"
+				<p class="tagline">Volunteer management for organizations that run on people.</p>
+				<p class="lede">
+					Town Hall helps parishes, nonprofits and community groups plan events, staff them with
+					trained volunteers, and recognize the people who show up. Staff get a console to run all
+					of it, and they can plan events with Claude.
+				</p>
+				<ul class="chips">
+					<li>Free and open source</li>
+					<li>Self-hosted</li>
+					<li>Six languages</li>
+					<li>Installs as an app</li>
+				</ul>
+				<div class="actions">
+					<a class="btn btn--cream" href="https://github.com/Collert/town_hall">View on GitHub</a>
+					<a class="btn" href="#th-start">Quick start</a>
+				</div>
+			</div>
+
+			<!-- The tower clock, and the sign-up sheet that Town Hall replaces. -->
+			<div class="prop" aria-hidden="true">
+				<svg class="clock" viewBox="0 0 200 200">
+					<circle cx="100" cy="100" r="94" fill="#F6E9D2" stroke="#2C2430" stroke-width="6" />
+					<circle cx="100" cy="100" r="80" fill="none" stroke="#2B3A67" stroke-width="3" />
+					{#each ticks as turn (turn)}
+						<path
+							d="M100 28V{turn % 90 === 0 ? 44 : 37}"
+							stroke="#2B3A67"
+							stroke-width={turn % 90 === 0 ? 7 : 4}
+							transform="rotate({turn} 100 100)"
 						/>
-					</div>
-					<div
-						style="background: #2C2430; padding: 8px 6px 12px; box-shadow: 4px 4px 0 rgba(44, 36, 48, 0.4)"
-					>
-						<img
-							src="/img/town-hall/03-town-hall-phone-volunteer-my.webp"
-							alt="Town Hall on a phone: a volunteer's My Events page with upcoming shifts and impact points."
-							loading="lazy"
-							style="display: block; width: 146px; height: 292px; image-rendering: auto; background: #EAF6F4"
-						/>
+					{/each}
+					<g stroke="#2C2430" stroke-linecap="square">
+						<path d="M100 100L72 78" stroke-width="8" />
+						<path d="M100 100L138 62" stroke-width="5" />
+					</g>
+					<circle cx="100" cy="100" r="7" fill="#E2604B" stroke="#2C2430" stroke-width="3" />
+				</svg>
+				<div class="clipboard">
+					<span class="clip"></span>
+					<div class="paper">
+						<p class="sheet-kicker">Sign-up sheet</p>
+						<p class="sheet-title">Heritage Festival</p>
+						<p class="sheet-when">Riverside Park Bandshell · 9 a.m.</p>
+						<ul class="sheet-roles">
+							{#each sheet as row (row.role)}
+								<li>
+									<span class="role">{row.role}</span>
+									<span class="slots">
+										{#each row.names as name, i (i)}
+											<span class="slot" class:open={!name}>
+												<span class="box"></span>{name}
+											</span>
+										{/each}
+									</span>
+								</li>
+							{/each}
+						</ul>
+						<p class="tally">5 of 7 spots filled</p>
 					</div>
 				</div>
 			</div>
-			<p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #5A4E5C">
-				The screenshots on this page show Town Hall with made-up demo data.
-			</p>
 		</div>
-	</section>
+	</header>
 	<div
 		aria-hidden="true"
 		style="height: 14px; background: repeating-linear-gradient(90deg, #7A5A3C 0 46px, #5E4630 46px 49px); border-top: 3px solid #2C2430; border-bottom: 3px solid #2C2430"
@@ -365,7 +349,41 @@
 						A volunteer's profile and impact dashboard
 					</figcaption>
 				</figure>
+				<figure
+					style="margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; grid-column: 1 / -1;"
+				>
+					<div style="display: flex; gap: 14px; align-items: flex-end">
+						<div
+							style="background: #2C2430; padding: 8px 6px 12px; box-shadow: 4px 4px 0 rgba(44, 36, 48, 0.4)"
+						>
+							<img
+								src="/img/town-hall/02-town-hall-phone-event-page.webp"
+								alt="Town Hall on a phone: an event page with a Sign up for a role button."
+								loading="lazy"
+								style="display: block; width: 146px; height: 292px; image-rendering: auto; background: #EAF6F4"
+							/>
+						</div>
+						<div
+							style="background: #2C2430; padding: 8px 6px 12px; box-shadow: 4px 4px 0 rgba(44, 36, 48, 0.4)"
+						>
+							<img
+								src="/img/town-hall/03-town-hall-phone-volunteer-my.webp"
+								alt="Town Hall on a phone: a volunteer's My Events page with upcoming shifts and impact points."
+								loading="lazy"
+								style="display: block; width: 146px; height: 292px; image-rendering: auto; background: #EAF6F4"
+							/>
+						</div>
+					</div>
+					<figcaption
+						style="padding: 4px 10px; background: #EBDDB8; border: 3px solid #2C2430; font-size: 13px; font-weight: 700; line-height: 1.35; color: #2C2430; text-align: center"
+					>
+						On a phone: an event page and My Events
+					</figcaption>
+				</figure>
 			</div>
+			<p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #5A4E5C">
+				The screenshots on this page show Town Hall with made-up demo data.
+			</p>
 		</div>
 	</section>
 	<div
@@ -1372,3 +1390,317 @@
 		</div>
 	</footer>
 </div>
+
+<style>
+	/* Hero: bunting over the square, the tower clock and a sign-up sheet. */
+	.hero {
+		--navy: #2b3a67;
+		--navy-deep: #24315a;
+		--cream: #f6e9d2;
+		--ink: #2c2430;
+		position: relative;
+		overflow: hidden;
+		padding: 70px 16px 48px;
+		background: repeating-linear-gradient(90deg, var(--navy) 0 30px, var(--navy-deep) 30px 33px);
+		color: var(--cream);
+	}
+	.hero :where(h1, p, ul) {
+		margin: 0;
+	}
+	.hero ul {
+		padding: 0;
+		list-style: none;
+	}
+	.bunting {
+		position: absolute;
+		left: 0;
+		top: 0;
+		display: block;
+		pointer-events: none;
+	}
+	.back,
+	.btn {
+		min-height: 44px;
+		box-sizing: border-box;
+		padding: 8px 14px;
+		background: var(--navy);
+		color: var(--cream);
+		border: 3px solid var(--ink);
+		box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+		font-family: var(--font-pixel);
+		font-size: 17px;
+		font-weight: 600;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.back,
+	.btn--cream {
+		background: #fff6dc;
+		color: var(--ink);
+	}
+	.back {
+		position: relative;
+		z-index: 2;
+		margin: -6px 0 22px -4px;
+	}
+	.btn:hover,
+	.back:hover {
+		transform: translate(-1px, -1px);
+		box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+	}
+	.btn:hover {
+		color: var(--cream);
+	}
+	.back:hover,
+	.btn--cream:hover {
+		color: var(--ink);
+	}
+	.hero-inner {
+		position: relative;
+		z-index: 1;
+		max-width: 1160px;
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+		gap: 40px;
+		align-items: center;
+	}
+	.hero-text {
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+	.name {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+	}
+	.name svg {
+		flex: none;
+		display: block;
+	}
+	h1 {
+		font-family: var(--font-pixel);
+		font-size: 44px;
+		font-weight: 700;
+		line-height: 1;
+	}
+	.kicker {
+		margin-top: 4px;
+		font-size: 13px;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #b5c0e0;
+	}
+	.tagline {
+		font-family: var(--font-pixel);
+		font-size: 26px;
+		font-weight: 600;
+		line-height: 1.25;
+		color: #a9d6f0;
+		max-width: 28ch;
+	}
+	.lede {
+		font-size: 16.5px;
+		line-height: 1.6;
+		color: #dbe1f2;
+		max-width: 58ch;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.chips li {
+		padding: 5px 10px;
+		background: #33457a;
+		border: 3px solid #4c5f99;
+		font-family: var(--font-pixel);
+		font-size: 15px;
+		font-weight: 500;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		padding-top: 4px;
+	}
+
+	.prop {
+		position: relative;
+		justify-self: center;
+		width: 100%;
+		max-width: 420px;
+		height: 440px;
+	}
+	.clock {
+		position: absolute;
+		right: -14px;
+		top: -22px;
+		width: 250px;
+		height: 250px;
+		border-radius: 50%;
+		box-shadow: 0 0 0 12px rgba(246, 233, 210, 0.1);
+	}
+	.clipboard {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 286px;
+		box-sizing: border-box;
+		padding: 34px 12px 12px;
+		background: repeating-linear-gradient(90deg, #7a5a3c 0 46px, #6c4f35 46px 49px);
+		border: 3px solid var(--ink);
+		box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.35);
+		transform: rotate(-3deg);
+	}
+	.clip {
+		position: absolute;
+		left: 50%;
+		top: -14px;
+		width: 92px;
+		height: 36px;
+		margin-left: -46px;
+		box-sizing: border-box;
+		background: #c9ced8;
+		border: 3px solid var(--ink);
+		box-shadow: inset 0 -6px 0 #9aa1b0;
+	}
+	.clip::before {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 6px;
+		width: 14px;
+		height: 8px;
+		margin-left: -10px;
+		background: var(--navy);
+		border: 3px solid var(--ink);
+	}
+	.paper {
+		padding: 22px 16px 14px;
+		background: #fffbea;
+		border: 3px solid var(--ink);
+		color: var(--ink);
+	}
+	.sheet-kicker {
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: #a3331f;
+	}
+	.sheet-title {
+		margin-top: 4px;
+		font-family: var(--font-pixel);
+		font-size: 24px;
+		font-weight: 700;
+		line-height: 1.1;
+	}
+	.sheet-when {
+		margin-top: 4px;
+		font-size: 12.5px;
+		font-weight: 600;
+		color: #5a4e5c;
+	}
+	.sheet-roles {
+		margin-top: 12px;
+		display: flex;
+		flex-direction: column;
+	}
+	.sheet-roles li {
+		padding: 9px 0;
+		border-top: 2px dashed #c9b88f;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.role {
+		font-size: 11.5px;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--navy);
+	}
+	.slots {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 14px;
+	}
+	.slot {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-family: var(--font-pixel);
+		font-size: 17px;
+		font-weight: 600;
+		line-height: 1;
+	}
+	.box {
+		position: relative;
+		width: 12px;
+		height: 12px;
+		border: 2px solid var(--ink);
+		background: var(--navy);
+	}
+	/* A tick, drawn as two sides of a turned box. */
+	.box::after {
+		content: '';
+		position: absolute;
+		left: 3px;
+		top: 0;
+		width: 3px;
+		height: 7px;
+		border: solid var(--cream);
+		border-width: 0 2px 2px 0;
+		transform: rotate(40deg);
+	}
+	.slot.open {
+		width: 74px;
+		border-bottom: 2px solid var(--ink);
+		padding-bottom: 2px;
+	}
+	.slot.open .box {
+		background: transparent;
+	}
+	.slot.open .box::after {
+		content: none;
+	}
+	.tally {
+		padding-top: 9px;
+		border-top: 2px dashed #c9b88f;
+		font-size: 12.5px;
+		font-weight: 800;
+		color: #5a4e5c;
+	}
+
+	@media (max-width: 900px) {
+		.hero-inner {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 30px;
+		}
+	}
+	@media (max-width: 700px) {
+		h1 {
+			font-size: 36px;
+		}
+		.tagline {
+			font-size: 22px;
+		}
+	}
+	@media (max-width: 460px) {
+		.prop {
+			height: 400px;
+		}
+		.clock {
+			width: 170px;
+			height: 170px;
+		}
+		.clipboard {
+			left: 4px;
+		}
+	}
+</style>

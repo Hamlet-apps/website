@@ -1,7 +1,9 @@
 <!--
-  Ported from the "Pavilion" artboard of the Hamlet website design.
-  The markup is a direct port, so styling is still inline; pull repeated
-  patterns into components and classes as this page gets worked on.
+  Pavilion's page. The hero is the kitchen pass under the awning: an order
+  ticket on the rail and a cloche. The rooms below it are ported from the
+  "Pavilion" artboard of the Hamlet website design, so their styling is still
+  inline; pull repeated patterns into components and classes as they get
+  worked on.
 -->
 <script lang="ts">
 	interface Props {
@@ -10,22 +12,112 @@
 	}
 
 	let { embedded = false }: Props = $props();
+
+	const ticket = [
+		{ dish: 'Smash burger', station: 'Grill' },
+		{ dish: 'Crispy chicken sandwich', station: 'Grill' },
+		{ dish: 'Charred corn', station: 'Grill' },
+		{ dish: 'Iced latte', station: 'Bar' }
+	];
 </script>
 
 <div style="font-family: var(--font-body); color: #2C2430; background: #F2E4C8">
-	<header style="position: relative; height: 300px; overflow: hidden; background: #96D0EC">
-		<img
-			src="/img/pavilion/01-front-pavilion-fantasy-tavern-tall.png"
-			alt="The front of Pavilion: a fantasy tavern with a tall timbered gable over a bay window, a thick thatched roof, an open-sided bar under a thatched lean-to, a small gabled annex, an outdoor oven with a fire, and the Pavilion emblem on a hanging banner."
-			style="position: absolute; left: 50%; top: 0; width: 1440px; height: 300px; margin-left: -720px; image-rendering: pixelated"
-		/>
+	<header class="hero">
+		<div class="awning" aria-hidden="true"></div>
 		{#if !embedded}
-			<a
-				href="/"
-				style="position: absolute; left: 12px; top: 12px; min-height: 44px; box-sizing: border-box; padding: 8px 14px; background: #FFF6DC; color: #2C2430; border: 3px solid #2C2430; box-shadow: 3px 3px 0 rgba(44, 36, 48, 0.45); cursor: pointer; font-family: var(--font-pixel); font-size: 17px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px"
-				><span aria-hidden="true">←</span> Hamlet</a
-			>
+			<a class="back" href="/"><span aria-hidden="true">←</span> Hamlet</a>
 		{/if}
+		<div class="hero-inner">
+			<div class="hero-text">
+				<div class="name">
+					<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"
+						><rect width="64" height="64" rx="17" fill="#f4a93b"></rect><circle
+							cx="32"
+							cy="19.5"
+							r="3.2"
+							fill="#1f4a3a"
+						></circle><path d="M12 42.5A20 18.5 0 0 1 52 42.5Z" fill="#1f4a3a"></path><path
+							d="M19.5 37.5A13.5 12 0 0 1 26.5 29"
+							fill="none"
+							stroke="#f4a93b"
+							stroke-width="2.6"
+							stroke-linecap="round"
+						></path><path d="M9 47.5H55" stroke="#1f4a3a" stroke-width="4.5" stroke-linecap="round"
+						></path></svg
+					>
+					<div>
+						<h1>Pavilion</h1>
+						<p class="kicker">A Hamlet building</p>
+					</div>
+				</div>
+				<p class="tagline">Restaurant software that runs the whole place.</p>
+				<p class="lede">
+					The till, the kitchen, the online store, the couriers, the TVs on the wall and the music
+					in the dining room. Pavilion is one app you host yourself, so it replaces the stack of
+					subscriptions a small restaurant usually pays for, and your orders and customers stay
+					yours.
+				</p>
+				<ul class="chips">
+					<li>Free and open source</li>
+					<li>Self-hosted</li>
+					<li>Built for touch screens</li>
+					<li>Live on every screen</li>
+				</ul>
+				<div class="actions">
+					<a class="btn btn--amber" href="https://github.com/Collert/Pavilion">View on GitHub</a>
+					<a class="btn" href="#pv-start">Quick start</a>
+				</div>
+			</div>
+
+			<!-- An order on the kitchen rail, and the cloche it goes out under. -->
+			<div class="prop" aria-hidden="true">
+				<svg class="cloche" viewBox="0 0 320 236">
+					<circle cx="160" cy="26" r="17" fill="#F4A93B" stroke="#14261F" stroke-width="6" />
+					<path
+						d="M22 196A138 150 0 0 1 298 196Z"
+						fill="#F4A93B"
+						stroke="#14261F"
+						stroke-width="6"
+						stroke-linejoin="round"
+					/>
+					<path
+						d="M66 166A96 106 0 0 1 122 78"
+						fill="none"
+						stroke="#FFE3AE"
+						stroke-width="12"
+						stroke-linecap="round"
+					/>
+					<rect
+						x="3"
+						y="196"
+						width="314"
+						height="26"
+						fill="#FFF6DC"
+						stroke="#14261F"
+						stroke-width="6"
+					/>
+				</svg>
+				<div class="rail"></div>
+				<div class="ticket">
+					<span class="peg"></span>
+					<div class="slip">
+						<p class="slip-kicker">Corner Kitchen</p>
+						<p class="slip-title">Order #0563</p>
+						<p class="slip-who">Maya · for here</p>
+						<ul class="slip-lines">
+							{#each ticket as line (line.dish)}
+								<li>
+									<span class="qty">1</span>
+									<span class="dish">{line.dish}</span>
+									<span class="station" class:bar={line.station === 'Bar'}>{line.station}</span>
+								</li>
+							{/each}
+						</ul>
+						<p class="slip-foot">Paid by card · on the board</p>
+					</div>
+				</div>
+			</div>
+		</div>
 	</header>
 	<div
 		aria-hidden="true"
@@ -37,130 +129,6 @@
 		<div
 			style="max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px"
 		>
-			<div style="display: flex; flex-wrap: wrap; gap: 26px 36px; align-items: center">
-				<div
-					style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 18px"
-				>
-					<div style="display: flex; align-items: center; gap: 14px">
-						<svg
-							viewBox="0 0 64 64"
-							width="52"
-							height="52"
-							aria-hidden="true"
-							style="flex: none; display: block"
-							><rect width="64" height="64" rx="17" fill="#1f4a3a"></rect><circle
-								cx="32"
-								cy="19.5"
-								r="3.2"
-								fill="#f4a93b"
-							></circle><path d="M12 42.5A20 18.5 0 0 1 52 42.5Z" fill="#f4a93b"></path><path
-								d="M19.5 37.5A13.5 12 0 0 1 26.5 29"
-								fill="none"
-								stroke="#1f4a3a"
-								stroke-width="2.6"
-								stroke-linecap="round"
-							></path><path
-								d="M9 47.5H55"
-								stroke="#f4a93b"
-								stroke-width="4.5"
-								stroke-linecap="round"
-							></path></svg
-						>
-						<div>
-							<h1
-								style="margin: 0; font-family: var(--font-pixel); font-size: 40px; font-weight: 700; line-height: 1; color: #2C2430"
-							>
-								Pavilion
-							</h1>
-							<p
-								style="margin: 4px 0 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5A4E5C"
-							>
-								A Hamlet building
-							</p>
-						</div>
-					</div>
-					<p
-						style="margin: 0; font-family: var(--font-pixel); font-size: 24px; font-weight: 600; line-height: 1.25; color: #1F4A3A; max-width: 32ch"
-					>
-						Restaurant software that runs the whole place.
-					</p>
-					<p
-						style="margin: 0; font-size: 16.5px; line-height: 1.6; color: #3B323D; max-width: 62ch"
-					>
-						The till, the kitchen, the online store, the couriers, the TVs on the wall and the music
-						in the dining room. Pavilion is one app you host yourself, so it replaces the stack of
-						subscriptions a small restaurant usually pays for, and your orders and customers stay
-						yours.
-					</p>
-					<ul
-						style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px"
-					>
-						<li
-							style="padding: 5px 10px; background: #EBDDB8; border: 3px solid #2C2430; font-family: var(--font-pixel); font-size: 15px; font-weight: 500; color: #2C2430"
-						>
-							Free and open source
-						</li>
-						<li
-							style="padding: 5px 10px; background: #EBDDB8; border: 3px solid #2C2430; font-family: var(--font-pixel); font-size: 15px; font-weight: 500; color: #2C2430"
-						>
-							Self-hosted
-						</li>
-						<li
-							style="padding: 5px 10px; background: #EBDDB8; border: 3px solid #2C2430; font-family: var(--font-pixel); font-size: 15px; font-weight: 500; color: #2C2430"
-						>
-							Built for touch screens
-						</li>
-						<li
-							style="padding: 5px 10px; background: #EBDDB8; border: 3px solid #2C2430; font-family: var(--font-pixel); font-size: 15px; font-weight: 500; color: #2C2430"
-						>
-							Live on every screen
-						</li>
-					</ul>
-					<div style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px">
-						<a
-							href="https://github.com/Collert/Pavilion"
-							style="min-height: 44px; box-sizing: border-box; padding: 8px 14px; background: #F4A93B; color: #14261F; border: 3px solid #2C2430; box-shadow: 3px 3px 0 rgba(44, 36, 48, 0.45); cursor: pointer; font-family: var(--font-pixel); font-size: 17px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px"
-							>View on GitHub</a
-						><a
-							href="#pv-start"
-							style="min-height: 44px; box-sizing: border-box; padding: 8px 14px; background: #FFF6DC; color: #2C2430; border: 3px solid #2C2430; box-shadow: 3px 3px 0 rgba(44, 36, 48, 0.45); cursor: pointer; font-family: var(--font-pixel); font-size: 17px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px"
-							>Quick start</a
-						>
-					</div>
-				</div>
-				<div
-					style="flex: 0 1 auto; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; align-items: flex-end"
-				>
-					<figure
-						style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px"
-					>
-						<div
-							style="background: #2C2430; padding: 8px 6px 12px; box-shadow: 4px 4px 0 rgba(44, 36, 48, 0.4)"
-						>
-							<img
-								src="/img/pavilion/02-online-store-phone-home-page.webp"
-								alt="The online store on a phone: the home page of a restaurant called Corner Kitchen with Order for pickup and Get it delivered buttons."
-								loading="lazy"
-								style="display: block; width: 146px; height: 292px; image-rendering: auto; background: #E8EFEA"
-							/>
-						</div>
-					</figure>
-					<figure
-						style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px"
-					>
-						<div
-							style="background: #2C2430; padding: 8px 6px 12px; box-shadow: 4px 4px 0 rgba(44, 36, 48, 0.4)"
-						>
-							<img
-								src="/img/pavilion/03-online-store-menu-phone-dish.webp"
-								alt="The online store's menu on a phone, with dish cards for a smash burger and a crispy chicken sandwich."
-								loading="lazy"
-								style="display: block; width: 146px; height: 292px; image-rendering: auto; background: #E8EFEA"
-							/>
-						</div>
-					</figure>
-				</div>
-			</div>
 			<nav aria-label="Rooms on this page" style="display: flex; flex-direction: column; gap: 8px">
 				<h2
 					style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5A4E5C"
@@ -257,10 +225,10 @@
 				</ul>
 			</nav>
 			<div
-				style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 22px 18px; padding-top: 6px"
+				style="display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 22px 28px; padding-top: 6px"
 			>
 				<figure
-					style="margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; grid-column: 1 / -1;"
+					style="margin: 0; min-width: 0; flex: 1 1 520px; display: flex; flex-direction: column; gap: 8px"
 				>
 					<div
 						style="background: #7A5A3C; border: 3px solid #2C2430; box-shadow: 4px 4px 0 rgba(44, 36, 48, 0.4); padding: 8px"
@@ -276,6 +244,41 @@
 						style="align-self: center; padding: 4px 10px; background: #EBDDB8; border: 3px solid #2C2430; font-size: 13px; font-weight: 700; line-height: 1.35; color: #2C2430; text-align: center"
 					>
 						The staff launcher ties every app together
+					</figcaption>
+				</figure>
+				<figure
+					style="margin: 0; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px"
+				>
+					<div style="display: flex; gap: 14px; align-items: flex-end">
+						<div>
+							<div
+								style="background: #2C2430; padding: 8px 6px 12px; box-shadow: 4px 4px 0 rgba(44, 36, 48, 0.4)"
+							>
+								<img
+									src="/img/pavilion/02-online-store-phone-home-page.webp"
+									alt="The online store on a phone: the home page of a restaurant called Corner Kitchen with Order for pickup and Get it delivered buttons."
+									loading="lazy"
+									style="display: block; width: 146px; height: 292px; image-rendering: auto; background: #E8EFEA"
+								/>
+							</div>
+						</div>
+						<div>
+							<div
+								style="background: #2C2430; padding: 8px 6px 12px; box-shadow: 4px 4px 0 rgba(44, 36, 48, 0.4)"
+							>
+								<img
+									src="/img/pavilion/03-online-store-menu-phone-dish.webp"
+									alt="The online store's menu on a phone, with dish cards for a smash burger and a crispy chicken sandwich."
+									loading="lazy"
+									style="display: block; width: 146px; height: 292px; image-rendering: auto; background: #E8EFEA"
+								/>
+							</div>
+						</div>
+					</div>
+					<figcaption
+						style="padding: 4px 10px; background: #EBDDB8; border: 3px solid #2C2430; font-size: 13px; font-weight: 700; line-height: 1.35; color: #2C2430; text-align: center"
+					>
+						The online store on a phone
 					</figcaption>
 				</figure>
 			</div>
@@ -3708,3 +3711,289 @@
 		</div>
 	</footer>
 </div>
+
+<style>
+	/* Hero: under the awning, an order on the kitchen rail and a cloche. */
+	.hero {
+		--pine: #1f4a3a;
+		--pine-deep: #1a3f31;
+		--amber: #f4a93b;
+		--cream: #fff6dc;
+		--ink: #14261f;
+		position: relative;
+		overflow: hidden;
+		padding: 74px 16px 48px;
+		background: repeating-linear-gradient(90deg, var(--pine) 0 30px, var(--pine-deep) 30px 33px);
+		color: var(--cream);
+	}
+	.hero :where(h1, p, ul) {
+		margin: 0;
+	}
+	.hero ul {
+		padding: 0;
+		list-style: none;
+	}
+	/* Striped canvas with a scalloped hem: one round flap under each stripe. */
+	.awning {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: 44px;
+		background:
+			radial-gradient(circle at 50% 0, var(--amber) 0 15px, transparent 16px) 0 28px / 64px 16px
+				repeat-x,
+			radial-gradient(circle at 50% 0, var(--cream) 0 15px, transparent 16px) 32px 28px / 64px 16px
+				repeat-x,
+			repeating-linear-gradient(90deg, var(--amber) 0 32px, var(--cream) 32px 64px) 0 0 / 100% 28px
+				no-repeat;
+		filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.3));
+		pointer-events: none;
+	}
+	.back,
+	.btn {
+		min-height: 44px;
+		box-sizing: border-box;
+		padding: 8px 14px;
+		background: var(--cream);
+		color: var(--ink);
+		border: 3px solid var(--ink);
+		box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+		font-family: var(--font-pixel);
+		font-size: 17px;
+		font-weight: 600;
+		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+	.btn--amber {
+		background: var(--amber);
+	}
+	.back {
+		position: relative;
+		z-index: 2;
+		margin: -6px 0 22px -4px;
+	}
+	.btn:hover,
+	.back:hover {
+		color: var(--ink);
+		transform: translate(-1px, -1px);
+		box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+	}
+	.hero-inner {
+		position: relative;
+		z-index: 1;
+		max-width: 1160px;
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+		gap: 40px;
+		align-items: center;
+	}
+	.hero-text {
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
+	.name {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+	}
+	.name svg {
+		flex: none;
+		display: block;
+	}
+	h1 {
+		font-family: var(--font-pixel);
+		font-size: 44px;
+		font-weight: 700;
+		line-height: 1;
+	}
+	.kicker {
+		margin-top: 4px;
+		font-size: 13px;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #a9cdbb;
+	}
+	.tagline {
+		font-family: var(--font-pixel);
+		font-size: 26px;
+		font-weight: 600;
+		line-height: 1.25;
+		color: #ffc566;
+		max-width: 26ch;
+	}
+	.lede {
+		font-size: 16.5px;
+		line-height: 1.6;
+		color: #d9e8df;
+		max-width: 58ch;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.chips li {
+		padding: 5px 10px;
+		background: #295b48;
+		border: 3px solid #3f7862;
+		font-family: var(--font-pixel);
+		font-size: 15px;
+		font-weight: 500;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		padding-top: 4px;
+	}
+
+	.prop {
+		position: relative;
+		justify-self: center;
+		width: 100%;
+		max-width: 440px;
+		height: 430px;
+	}
+	.cloche {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		width: 300px;
+		height: auto;
+	}
+	.rail {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: 8px;
+		background: #c9ced8;
+		border: 3px solid var(--ink);
+		box-shadow:
+			inset 0 -3px 0 #9aa1b0,
+			4px 4px 0 rgba(0, 0, 0, 0.3);
+	}
+	.ticket {
+		position: absolute;
+		left: 18px;
+		top: 4px;
+		width: 250px;
+		transform: rotate(-3deg);
+		transform-origin: 50% 0;
+		filter: drop-shadow(7px 8px 0 rgba(0, 0, 0, 0.35));
+	}
+	.peg {
+		position: absolute;
+		left: 50%;
+		top: -6px;
+		z-index: 1;
+		width: 38px;
+		height: 22px;
+		margin-left: -19px;
+		box-sizing: border-box;
+		background: var(--amber);
+		border: 3px solid var(--ink);
+	}
+	/* The bottom edge is torn off the printer in a zigzag. */
+	.slip {
+		padding: 30px 16px 26px;
+		background: #fffbea;
+		color: #2c2430;
+		font-family: var(--font-mono);
+		-webkit-mask:
+			conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 14px 8px
+				repeat-x,
+			linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 8px) no-repeat;
+		mask:
+			conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 14px 8px
+				repeat-x,
+			linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 8px) no-repeat;
+	}
+	.slip-kicker {
+		font-family: var(--font-body);
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--pine);
+	}
+	.slip-title {
+		margin-top: 4px;
+		font-family: var(--font-body);
+		font-size: 25px;
+		font-weight: 800;
+		line-height: 1.1;
+	}
+	.slip-who {
+		margin-top: 4px;
+		font-size: 12.5px;
+		color: #5a4e5c;
+	}
+	.slip-lines {
+		margin-top: 12px;
+		border-top: 2px dashed #c9b88f;
+	}
+	.slip-lines li {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		padding: 8px 0;
+		border-bottom: 2px dashed #c9b88f;
+		font-size: 13px;
+		font-weight: 700;
+		line-height: 1.3;
+	}
+	.dish {
+		flex: 1;
+		min-width: 0;
+	}
+	.station {
+		flex: none;
+		padding: 1px 6px;
+		background: var(--pine);
+		color: var(--cream);
+		font-family: var(--font-body);
+		font-size: 10.5px;
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.station.bar {
+		background: var(--amber);
+		color: var(--ink);
+	}
+	.slip-foot {
+		margin-top: 10px;
+		font-size: 12px;
+		color: #5a4e5c;
+	}
+
+	@media (max-width: 900px) {
+		.hero-inner {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 30px;
+		}
+	}
+	@media (max-width: 700px) {
+		h1 {
+			font-size: 36px;
+		}
+		.tagline {
+			font-size: 22px;
+		}
+	}
+	@media (max-width: 460px) {
+		.cloche {
+			width: 230px;
+		}
+		.ticket {
+			left: 6px;
+		}
+	}
+</style>
