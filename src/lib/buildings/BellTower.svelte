@@ -1,8 +1,8 @@
 <!--
-  Bell Tower's page. It looks like the app does: warm paper, white rounded
-  cards, a near-black rail, and orange for the one thing to press. The toy at
-  the top is a list with a pager beside it; add a task and the pager buzzes.
-  Further down, the jingle editor chooses what that buzz sounds like.
+  Bell Tower's page, drawn like the inside of the tower: slate walls under an
+  orange roof, a bell on a beam, and a wooden floor between each section. The
+  toy at the top is a list with a pager beside it; add a task and the pager
+  buzzes. Further down, the jingle editor chooses what that buzz sounds like.
 -->
 <script lang="ts">
 	import { onDestroy } from 'svelte';
@@ -135,6 +135,16 @@
 		if (steps[col] >= 0) play([steps[col]]);
 	}
 
+	// The bell in the hero: half its width on each row, top to bottom.
+	const bellRows = [2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10, 11, 12, 13];
+	// Counts rings, so the bell swings again each time.
+	let rung = $state(0);
+
+	function ring() {
+		rung += 1;
+		play(jingles[0].steps);
+	}
+
 	onDestroy(() => void audio?.close());
 
 	// ---- Copy -----------------------------------------------------------------
@@ -228,13 +238,6 @@
 	];
 </script>
 
-<svelte:head>
-	<link
-		rel="stylesheet"
-		href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap"
-	/>
-</svelte:head>
-
 {#snippet logo(size: number)}
 	<svg viewBox="0 0 120 120" width={size} height={size} aria-hidden="true">
 		<rect width="120" height="120" rx="26" fill="#F26B1D" />
@@ -248,25 +251,19 @@
 	</svg>
 {/snippet}
 
-{#snippet check(done: boolean)}
-	<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-		{#if done}
-			<circle cx="12" cy="12" r="11" fill="#F26B1D" />
-			<path
-				d="M7 12.5l3.2 3.2L17 9"
-				fill="none"
-				stroke="#24242A"
-				stroke-width="2.6"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-			/>
-		{:else}
-			<circle cx="12" cy="12" r="10" fill="none" stroke="#9C9AA2" stroke-width="2" />
-		{/if}
-	</svg>
+<!-- A section's name, on a wooden sign hung from two nails. -->
+{#snippet sign(id: string, text: string)}
+	<div class="sign">
+		<div class="nails" aria-hidden="true"><span></span><span></span></div>
+		<h2 {id}>{text}</h2>
+	</div>
 {/snippet}
 
-<!-- The pager: a small screen and three keys. `rows` is null for the hero's fixed picture. -->
+{#snippet plank()}
+	<div class="plank" aria-hidden="true"></div>
+{/snippet}
+
+<!-- The pager's screen. -->
 {#snippet pager(title: string, rows: { title: string; who?: string }[], open: number)}
 	<div class="screen">
 		<div class="screen-head"><span>{title}</span><span>{open} open</span></div>
@@ -283,16 +280,19 @@
 
 <div class="bt">
 	<header class="hero">
+		<div class="eaves" aria-hidden="true"></div>
 		{#if !embedded}
-			<a class="back" href="/"><span aria-hidden="true">←</span> Hamlet</a>
+			<div class="hero-back">
+				<a class="back" href="/"><span aria-hidden="true">←</span> Hamlet</a>
+			</div>
 		{/if}
 		<div class="hero-inner">
 			<div class="hero-text">
 				<div class="name">
-					{@render logo(60)}
+					{@render logo(56)}
 					<div>
 						<h1>Bell Tower</h1>
-						<p class="kicker">A Hamlet building · shared to-do lists and pagers · early build</p>
+						<p class="kicker">A Hamlet building · early build</p>
 					</div>
 				</div>
 				<p class="tagline">Every list, in one tower.</p>
@@ -308,51 +308,75 @@
 					<li>Takes tasks from Town Hall and Pavilion</li>
 				</ul>
 				<div class="actions">
-					<a class="go go--orange" href="https://github.com/Collert/belltower">View on GitHub</a>
-					<a class="go" href="#bt-start">Quick start</a>
+					<a class="btn btn--orange" href="https://github.com/Collert/belltower">View on GitHub</a>
+					<a class="btn" href="#bt-start">Quick start</a>
 				</div>
 			</div>
 
-			<!-- A project card with a pager leaning on it. -->
-			<div class="hero-art" aria-hidden="true">
-				<div class="card project">
-					<span class="eyebrow">Project · from Town Hall</span>
-					<strong>Varenyky Festival</strong>
-					<span class="meta">Jun 12–13 · Riverside Park</span>
-					<div class="bar"><span style:width="53%"></span></div>
-					<span class="count">16 of 30 done</span>
-					<div class="lists">
-						<span>Planning <b>7/12</b></span>
-						<span>Kitchen <b>2/7</b></span>
-						<span>Front of house <b>3/5</b></span>
-						<span>Set-up crew <b>4/6</b></span>
-					</div>
-				</div>
-				<div class="device device--hero">
-					{@render pager(
-						'KITCHEN',
-						[
-							{ title: 'Fry onions for the topping', who: 'Danylo' },
-							{ title: 'Refill the sour cream', who: 'Priya' },
-							{ title: 'Start the cherry batch', who: 'Sofiia' }
-						],
-						5
-					)}
-					<div class="keys"><span></span><span class="mid"></span><span></span></div>
+			<!-- The belfry: a bell on a beam, and today's list nailed to the post. -->
+			<div class="prop">
+				<div class="beam" aria-hidden="true"></div>
+				{#key rung}
+					<button
+						type="button"
+						class="bell"
+						class:swing={rung > 0}
+						aria-label="Ring the bell"
+						onclick={ring}
+					>
+						<svg viewBox="0 0 32 31" width="224" height="217" shape-rendering="crispEdges">
+							<rect x="15" y="0" width="2" height="7" fill="#5e4630" />
+							<rect x="13" y="6" width="6" height="1" fill="#2c2430" />
+							{#each bellRows as half, i (i)}
+								<rect x={15 - half} y={7 + i} width={half * 2 + 2} height="1" fill="#2c2430" />
+								<rect x={16 - half} y={7 + i} width={half * 2} height="1" fill="#ecb246" />
+								<rect
+									x={17 - half}
+									y={7 + i}
+									width={Math.max(1, half >> 2)}
+									height="1"
+									fill="#ffde8c"
+								/>
+								<rect
+									x={16 + half - Math.max(1, half >> 1)}
+									y={7 + i}
+									width={Math.max(1, half >> 1)}
+									height="1"
+									fill="#be822c"
+								/>
+							{/each}
+							<rect x="2" y="24" width="28" height="1" fill="#2c2430" />
+							<rect x="3" y="23" width="26" height="1" fill="#f26b1d" />
+							<rect x="13" y="25" width="6" height="5" fill="#2c2430" />
+							<rect x="14" y="25" width="4" height="4" fill="#be822c" />
+							<rect x="14" y="25" width="1" height="3" fill="#ecb246" />
+						</svg>
+					</button>
+				{/key}
+				<div class="sheet" aria-hidden="true">
+					<span class="nail"></span>
+					<span class="sheet-kicker">Varenyky Festival</span>
+					<span class="sheet-title">Kitchen</span>
+					<span class="sheet-row done"><i></i>Light the boilers</span>
+					<span class="sheet-row done"><i></i>Boil the first 200</span>
+					<span class="sheet-row"><i></i>Fry the onions</span>
+					<span class="sheet-row"><i></i>Refill the sour cream</span>
+					<span class="sheet-foot">2 of 7 done</span>
 				</div>
 			</div>
 		</div>
 	</header>
 
-	<section class="try-band" aria-labelledby="bt-try">
-		<div class="blob" aria-hidden="true"></div>
+	{@render plank()}
+
+	<section class="wall wall--cream" aria-labelledby="bt-try">
 		<div class="wrap">
-			<div class="band-head">
-				<h2 id="bt-try">Ring the bell</h2>
-				<p>Add a task to the kitchen’s list and the pager on the counter buzzes for it.</p>
-			</div>
+			{@render sign('bt-try', 'Ring the bell')}
+			<p class="intro">
+				Add a task to the kitchen’s list and the pager on the counter buzzes for it.
+			</p>
 			<div class="try">
-				<div class="card list">
+				<div class="paper list">
 					<div class="list-head">
 						<div>
 							<span class="eyebrow">Varenyky Festival · role list</span>
@@ -366,10 +390,11 @@
 								<button
 									type="button"
 									class="tick"
+									class:on={t.done}
 									aria-pressed={t.done}
 									aria-label={t.done ? `Mark “${t.title}” not done` : `Mark “${t.title}” done`}
-									onclick={() => toggle(t.id)}>{@render check(t.done)}</button
-								>
+									onclick={() => toggle(t.id)}
+								></button>
 								<span class="row-title">{t.title}</span>
 								{#if t.due && !t.done}<span class="due">{t.due}</span>{/if}
 								{#if t.who}
@@ -394,7 +419,7 @@
 							autocomplete="off"
 							bind:value={draft}
 						/>
-						<button type="submit">Add task</button>
+						<button type="submit" class="btn btn--orange">Add task</button>
 					</form>
 					{#if unused.length}
 						<div class="ideas">
@@ -455,7 +480,7 @@
 						>
 							Sound {sound ? 'on' : 'off'}
 						</button>
-						<span>Plays “{jingleName}”. The middle button checks a task off.</span>
+						<span>Plays “{jingleName}”. The orange button checks a task off.</span>
 					</div>
 				</div>
 			</div>
@@ -466,10 +491,12 @@
 		</div>
 	</section>
 
-	<section class="shape" aria-labelledby="bt-shape">
+	{@render plank()}
+
+	<section class="wall wall--slate" aria-labelledby="bt-shape">
 		<div class="wrap">
-			<h2 id="bt-shape">How a tower is stacked</h2>
-			<p class="sub">Project, lists, sections, tasks. Use as many floors as the job needs.</p>
+			{@render sign('bt-shape', 'The floors')}
+			<p class="intro">Project, lists, sections, tasks. Use as many floors as the job needs.</p>
 			<div class="floors">
 				{#each shape as s, i (s.tag)}
 					<article style:--i={i}>
@@ -482,74 +509,89 @@
 		</div>
 	</section>
 
-	<section class="pagers" aria-labelledby="bt-pagers">
-		<div class="wrap pagers-grid">
-			<div class="pagers-text">
-				<h2 id="bt-pagers">A pager for the people with their hands full</h2>
-				<p>
-					Cooks and stage crews don’t check their phones. A pager is a small screen with a buzzer
-					that sits where the work is. It shows the next few tasks and plays a short tune when a new
-					one arrives.
-				</p>
-				<ul class="ticks">
-					<li>Each pager follows a list, one section of a list, or one person’s tasks</li>
-					<li>A sound for a new task, one for an overdue task, and a reminder before it is due</li>
-					<li>Quiet hours, with or without an exception for overdue tasks</li>
-					<li>Pair it by typing the six-digit code on its screen</li>
-					<li>Built from an ESP32, a 1.9 inch screen and a buzzer</li>
-				</ul>
-			</div>
-			<div class="card editor">
-				<div class="editor-head">
-					<h3>Write its jingle</h3>
-					<button type="button" class="play" onclick={() => play(steps)}>
-						<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-							<path d="M7 4l13 8-13 8z" fill="currentColor" />
-						</svg>
-						Play
-					</button>
+	{@render plank()}
+
+	<section class="wall wall--cream" aria-labelledby="bt-pagers">
+		<div class="wrap">
+			{@render sign('bt-pagers', 'The ringer’s desk')}
+			<div class="pagers-grid">
+				<div class="pagers-text">
+					<h3>A pager for the people with their hands full</h3>
+					<p>
+						Cooks and stage crews don’t check their phones. A pager is a small screen with a buzzer
+						that sits where the work is. It shows the next few tasks and plays a short tune when a
+						new one arrives.
+					</p>
+					<ul class="ticks">
+						<li>Each pager follows a list, one section of a list, or one person’s tasks</li>
+						<li>
+							A sound for a new task, one for an overdue task, and a reminder before it is due
+						</li>
+						<li>Quiet hours, with or without an exception for overdue tasks</li>
+						<li>Pair it by typing the six-digit code on its screen</li>
+						<li>Built from an ESP32, a 1.9 inch screen and a buzzer</li>
+					</ul>
 				</div>
-				<div class="presets">
-					{#each jingles as j (j.name)}
-						<button type="button" class:on={jingleName === j.name} onclick={() => pick(j.steps)}>
-							{j.name}
+				<div class="paper editor">
+					<div class="editor-head">
+						<h3>Write its jingle</h3>
+						<button type="button" class="btn btn--dark" onclick={() => play(steps)}>
+							<svg
+								viewBox="0 0 8 8"
+								width="14"
+								height="14"
+								shape-rendering="crispEdges"
+								aria-hidden="true"
+							>
+								<path d="M1 0h2v1h2v1h2v4H5v1H3v1H1z" fill="currentColor" />
+							</svg>
+							Play
 						</button>
-					{/each}
-				</div>
-				<div class="grid" role="group" aria-label="Jingle grid: eight notes by sixteen steps">
-					{#each NOTES as note, row (note)}
-						<span class="note-name" aria-hidden="true">{note}</span>
-						{#each steps as s, col (col)}
-							<button
-								type="button"
-								class="cell"
-								class:on={s === row}
-								class:beat={col % 4 === 0}
-								aria-pressed={s === row}
-								aria-label="{note}, step {col + 1}"
-								onclick={() => tap(row, col)}
-							></button>
+					</div>
+					<div class="presets">
+						{#each jingles as j (j.name)}
+							<button type="button" class:on={jingleName === j.name} onclick={() => pick(j.steps)}>
+								{j.name}
+							</button>
 						{/each}
-					{/each}
+					</div>
+					<div class="grid" role="group" aria-label="Jingle grid: eight notes by sixteen steps">
+						{#each NOTES as note, row (note)}
+							<span class="note-name" aria-hidden="true">{note}</span>
+							{#each steps as s, col (col)}
+								<button
+									type="button"
+									class="cell"
+									class:on={s === row}
+									class:beat={col % 4 === 0}
+									aria-pressed={s === row}
+									aria-label="{note}, step {col + 1}"
+									onclick={() => tap(row, col)}
+								></button>
+							{/each}
+						{/each}
+					</div>
+					<p class="hint">
+						One note at a time: tapping a step replaces the note in that column. The pager above
+						plays whatever you write here.
+					</p>
 				</div>
-				<p class="hint">
-					One note at a time: tapping a step replaces the note in that column. The pager above plays
-					whatever you write here.
-				</p>
 			</div>
 		</div>
 	</section>
 
-	<section class="screens" aria-labelledby="bt-screens">
+	{@render plank()}
+
+	<section class="wall wall--slate" aria-labelledby="bt-screens">
 		<div class="wrap">
-			<h2 id="bt-screens">Inside the tower</h2>
-			<p class="sub">
+			{@render sign('bt-screens', 'The lookout')}
+			<p class="intro">
 				These screenshots show Bell Tower with a made-up restaurant running a street festival.
 			</p>
 			<div class="screen-grid">
 				{#each screens as s (s.src)}
 					<figure>
-						<div class="shot">
+						<div class="frame">
 							<img
 								src="/img/bell-tower/{s.src}.webp"
 								alt={s.alt}
@@ -568,13 +610,16 @@
 		</div>
 	</section>
 
-	<section class="habits" aria-labelledby="bt-habits">
+	{@render plank()}
+
+	<section class="wall wall--cream" aria-labelledby="bt-habits">
 		<div class="wrap">
-			<h2 id="bt-habits">How it behaves</h2>
-			<p class="sub">The rules it keeps, so nobody has to remember them.</p>
-			<div class="habit-grid">
+			{@render sign('bt-habits', 'House rules')}
+			<p class="intro">The rules it keeps, so nobody has to remember them.</p>
+			<div class="board">
 				{#each habits as h (h.title)}
-					<article class="card">
+					<article>
+						<span class="pin" aria-hidden="true"></span>
 						<h3>{h.title}</h3>
 						<p>{h.text}</p>
 					</article>
@@ -583,73 +628,72 @@
 		</div>
 	</section>
 
-	<section class="start" aria-labelledby="bt-start">
-		<div class="wrap start-grid">
-			<div>
-				<h2 id="bt-start">Quick start</h2>
-				<p>
-					Bell Tower is a Django app. It needs Python and nothing else to try: it keeps its data in
-					one file until you point it at a database.
-				</p>
-				<div class="terminal">
-					<div><span class="prompt">$</span> git clone https://github.com/Collert/belltower</div>
-					<div><span class="prompt">$</span> cd belltower</div>
-					<div><span class="prompt">$</span> pip install -r requirements.txt</div>
-					<div><span class="prompt">$</span> python manage.py migrate</div>
-					<div class="comment gap"># make the first admin, then start it</div>
-					<div><span class="prompt">$</span> python manage.py createsuperuser</div>
-					<div><span class="prompt">$</span> python manage.py runserver</div>
-					<div class="comment gap">
-						# in a second terminal: archiving and the nightly reset of daily checklists
+	{@render plank()}
+
+	<section class="wall wall--wood" aria-labelledby="bt-start">
+		<div class="wrap">
+			{@render sign('bt-start', 'The ground floor')}
+			<div class="start-grid">
+				<div>
+					<h3>Quick start</h3>
+					<p>
+						Bell Tower is a Django app. It needs Python and nothing else to try: it keeps its data
+						in one file until you point it at a database.
+					</p>
+					<div class="terminal">
+						<div><span class="prompt">$</span> git clone https://github.com/Collert/belltower</div>
+						<div><span class="prompt">$</span> cd belltower</div>
+						<div><span class="prompt">$</span> pip install -r requirements.txt</div>
+						<div><span class="prompt">$</span> python manage.py migrate</div>
+						<div class="comment gap"># make the first admin, then start it</div>
+						<div><span class="prompt">$</span> python manage.py createsuperuser</div>
+						<div><span class="prompt">$</span> python manage.py runserver</div>
+						<div class="comment gap">
+							# in a second terminal: archiving and the nightly reset of daily checklists
+						</div>
+						<div><span class="prompt">$</span> python manage.py runscheduler</div>
 					</div>
-					<div><span class="prompt">$</span> python manage.py runscheduler</div>
+				</div>
+				<div class="paper early">
+					<h3>What’s in the box</h3>
+					<ul>
+						<li>Projects, lists, sections, tasks, subtasks and comments</li>
+						<li>My tasks, by project or by date, on a computer or a phone</li>
+						<li>Pagers, the jingle editor and quiet hours</li>
+						<li>Connected apps, the REST API and MCP</li>
+						<li>Sign-in with a password, or with your own single sign-on</li>
+					</ul>
+					<p>This is an early build. Not there yet:</p>
+					<ul class="later">
+						<li>A Docker image, like the other buildings have</li>
+						<li>One village sign-in through the Gatehouse</li>
+						<li>Reminder emails through Post Office</li>
+						<li>Screens in languages other than English</li>
+					</ul>
 				</div>
 			</div>
-			<div class="card early">
-				<h3>What’s in the box</h3>
-				<ul>
-					<li>Projects, lists, sections, tasks, subtasks and comments</li>
-					<li>My tasks, by project or by date, on a computer or a phone</li>
-					<li>Pagers, the jingle editor and quiet hours</li>
-					<li>Connected apps, the REST API and MCP</li>
-					<li>Sign-in with a password, or with your own single sign-on</li>
-				</ul>
-				<p>This is an early build. Not there yet:</p>
-				<ul class="later">
-					<li>A Docker image, like the other buildings have</li>
-					<li>One village sign-in through the Gatehouse</li>
-					<li>Reminder emails through Post Office</li>
-					<li>Screens in languages other than English</li>
-				</ul>
-			</div>
+			<p class="plaque">Made for whoever is holding the clipboard.</p>
 		</div>
 	</section>
-
-	<footer>
-		<p>Made for whoever is holding the clipboard.</p>
-	</footer>
 </div>
 
 <style>
 	.bt {
-		--paper: #f1efeb;
-		--field: #f6f4f0;
-		--card: #fff;
-		--bt-ink: #24242a;
-		--ink-2: #3f3e45;
-		--muted: #5f5e66;
-		--faint: #9c9aa2;
-		--line: #e6e4e0;
+		--bt-ink: #2c2430;
+		--slate: #34323e;
+		--slate-deep: #2b2a34;
 		--orange: #f26b1d;
-		--orange-hi: #ff7e33;
-		--orange-soft: #fde9dc;
-		--orange-text: #b4480f;
-		--peach: #f7a878;
-		--shadow: 0 1px 2px rgba(36, 36, 42, 0.06), 0 8px 24px rgba(36, 36, 42, 0.06);
-		--head: 'Manrope', var(--font-body);
+		--orange-hi: #ff8a42;
+		--orange-deep: #b4480f;
+		--cream: #fff6dc;
+		--paper: #fffbea;
+		--tan: #ebddb8;
+		--wood: #7a5a3c;
+		--wood-deep: #5e4630;
+		--soft: #3b323d;
+		--hard: 4px 4px 0 rgba(44, 36, 48, 0.4);
 		font-family: var(--font-body);
 		color: var(--bt-ink);
-		background: var(--paper);
 	}
 	.bt :where(h1, h2, h3, p, ul, figure) {
 		margin: 0;
@@ -659,9 +703,9 @@
 		list-style: none;
 	}
 	.bt :where(h1, h2, h3) {
-		font-family: var(--head);
-		font-weight: 800;
-		letter-spacing: -0.02em;
+		font-family: var(--font-pixel);
+		font-weight: 600;
+		line-height: 1.15;
 	}
 	.bt :where(button, input) {
 		font-family: inherit;
@@ -673,7 +717,9 @@
 	.wrap {
 		max-width: 1160px;
 		margin: 0 auto;
-		padding: 0 28px;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
 	}
 	.sr {
 		position: absolute;
@@ -683,222 +729,521 @@
 		clip-path: inset(50%);
 		white-space: nowrap;
 	}
-	h2 {
-		font-size: 34px;
-		line-height: 1.12;
+	.btn--orange {
+		background: var(--orange);
 	}
-	.sub {
-		margin-top: 8px;
-		color: var(--muted);
-		font-size: 16px;
+	.btn--orange:hover {
+		background: var(--orange-hi);
 	}
-	.card {
-		background: var(--card);
-		border-radius: 26px;
-		box-shadow: var(--shadow);
+	.paper {
+		background: var(--paper);
+		border: 3px solid var(--bt-ink);
+		box-shadow: var(--hard);
 	}
 	.eyebrow {
 		font-size: 12px;
-		font-weight: 700;
+		font-weight: 800;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--muted);
+		color: #5a4e5c;
 	}
 
-	/* Hero */
+	/* Walls, and the planks between floors */
+	.wall {
+		padding: 30px 16px 40px;
+	}
+	.wall--cream {
+		background: repeating-linear-gradient(90deg, #f2e4c8 0 22px, #ecdbbb 22px 24px);
+	}
+	.wall--slate {
+		background: repeating-linear-gradient(90deg, var(--slate) 0 30px, var(--slate-deep) 30px 33px);
+		color: var(--cream);
+	}
+	.wall--wood {
+		background: repeating-linear-gradient(90deg, #5e4630 0 46px, #523c29 46px 49px);
+		color: var(--cream);
+	}
+	.plank {
+		height: 14px;
+		background: repeating-linear-gradient(90deg, var(--wood) 0 46px, var(--wood-deep) 46px 49px);
+		border-top: 3px solid var(--bt-ink);
+		border-bottom: 3px solid var(--bt-ink);
+	}
+	.sign {
+		align-self: flex-start;
+		display: flex;
+		flex-direction: column;
+	}
+	.nails {
+		display: flex;
+		justify-content: space-between;
+		padding: 0 22px;
+		height: 12px;
+	}
+	.nails span {
+		width: 3px;
+		background: var(--bt-ink);
+	}
+	.wall--slate .nails span,
+	.wall--wood .nails span {
+		background: #14121a;
+	}
+	.sign h2 {
+		padding: 8px 16px 10px;
+		background: var(--wood);
+		color: var(--cream);
+		border: 3px solid var(--bt-ink);
+		box-shadow: var(--hard);
+		font-size: 24px;
+		font-weight: 700;
+		line-height: 1.1;
+	}
+	.intro {
+		font-size: 17px;
+		font-weight: 600;
+		line-height: 1.55;
+		max-width: 62ch;
+	}
+
+	/* Hero: under the eaves, with the bell on its beam */
 	.hero {
 		position: relative;
 		overflow: hidden;
+		padding: 74px 16px 48px;
+		background: repeating-linear-gradient(90deg, var(--slate) 0 30px, var(--slate-deep) 30px 33px);
+		color: var(--cream);
+	}
+	/* Roof tiles hanging over the edge: one round tile under each stripe. */
+	.eaves {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: 44px;
+		background:
+			radial-gradient(circle at 50% 0, var(--orange) 0 15px, transparent 16px) 0 28px / 64px 16px
+				repeat-x,
+			radial-gradient(circle at 50% 0, #c8521a 0 15px, transparent 16px) 32px 28px / 64px 16px
+				repeat-x,
+			repeating-linear-gradient(90deg, var(--orange) 0 32px, #c8521a 32px 64px) 0 0 / 100% 28px
+				no-repeat;
+		filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
+		pointer-events: none;
+	}
+	.hero-back {
+		position: relative;
+		z-index: 2;
+		max-width: 1160px;
+		margin: -6px auto 22px;
 	}
 	.back {
-		position: absolute;
-		left: 28px;
-		top: 32px;
-		font-weight: 800;
-		font-size: 14px;
-		color: var(--orange-text);
+		min-height: 44px;
+		box-sizing: border-box;
+		padding: 8px 14px;
+		background: var(--cream);
+		color: var(--bt-ink);
+		border: 3px solid var(--bt-ink);
+		box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+		font-family: var(--font-pixel);
+		font-size: 17px;
+		font-weight: 600;
 		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
 	}
 	.back:hover {
-		text-decoration: underline;
+		color: var(--bt-ink);
+		transform: translate(-1px, -1px);
 	}
 	.hero-inner {
+		position: relative;
+		z-index: 1;
 		max-width: 1160px;
 		margin: 0 auto;
-		padding: 76px 28px 72px;
 		display: grid;
-		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-		gap: 48px;
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+		gap: 40px;
 		align-items: center;
+	}
+	.hero-text {
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
 	}
 	.name {
 		display: flex;
 		align-items: center;
-		gap: 16px;
+		gap: 14px;
 	}
 	.name :global(svg) {
 		flex: none;
-		border-radius: 16px;
+		display: block;
 	}
 	h1 {
-		font-size: 52px;
+		font-size: 44px;
+		font-weight: 700;
 		line-height: 1;
 	}
 	.kicker {
-		margin-top: 6px;
-		font-size: 14px;
-		font-weight: 700;
-		color: var(--orange-text);
+		margin-top: 4px;
+		font-size: 13px;
+		font-weight: 800;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #f7a878;
 	}
 	.tagline {
-		margin-top: 28px;
-		font-family: var(--head);
-		font-size: 40px;
-		font-weight: 800;
-		line-height: 1.1;
-		letter-spacing: -0.02em;
+		font-family: var(--font-pixel);
+		font-size: 26px;
+		font-weight: 600;
+		line-height: 1.25;
+		color: #ff9a57;
 	}
 	.lede {
-		margin-top: 18px;
-		font-size: 17.5px;
-		line-height: 1.65;
-		color: var(--ink-2);
-		max-width: 36em;
+		font-size: 16.5px;
+		line-height: 1.6;
+		color: #e4e1ea;
+		max-width: 58ch;
 	}
 	.chips {
-		margin-top: 22px;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
 	}
 	.chips li {
-		padding: 5px 12px;
-		border-radius: 999px;
-		background: var(--card);
-		color: var(--ink-2);
-		font-size: 13px;
-		font-weight: 700;
+		padding: 5px 10px;
+		background: #45424f;
+		border: 3px solid #625e6e;
+		font-family: var(--font-pixel);
+		font-size: 15px;
+		font-weight: 500;
 	}
 	.actions {
-		margin-top: 28px;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 12px;
-	}
-	.go {
-		display: inline-flex;
-		align-items: center;
-		height: 48px;
-		padding: 0 22px;
-		border-radius: 18px;
-		background: var(--card);
-		color: var(--bt-ink);
-		font-weight: 700;
-		font-size: 15px;
-		text-decoration: none;
-		box-shadow: var(--shadow);
-	}
-	.go:hover {
-		background: var(--field);
-		color: var(--bt-ink);
-	}
-	.go--orange {
-		background: var(--orange);
-		box-shadow: 0 6px 16px rgba(242, 107, 29, 0.35);
-	}
-	.go--orange:hover {
-		background: var(--orange-hi);
+		gap: 10px;
+		padding-top: 4px;
 	}
 
-	.hero-art {
+	.prop {
 		position: relative;
 		justify-self: center;
 		width: 100%;
-		max-width: 420px;
-		padding-bottom: 132px;
+		max-width: 440px;
+		height: 400px;
 	}
-	.project {
+	.beam {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		height: 18px;
+		background: repeating-linear-gradient(90deg, var(--wood) 0 46px, var(--wood-deep) 46px 49px);
+		border: 3px solid var(--bt-ink);
+		box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+	}
+	.bell {
+		position: absolute;
+		right: 6px;
+		top: 21px;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+		transform-origin: 50% 0;
+		filter: drop-shadow(6px 7px 0 rgba(0, 0, 0, 0.35));
+	}
+	.bell svg {
+		display: block;
+	}
+	.bell.swing {
+		animation: swing 1.6s steps(16) both;
+	}
+	@keyframes swing {
+		0%,
+		100% {
+			transform: none;
+		}
+		12% {
+			transform: rotate(13deg);
+		}
+		32% {
+			transform: rotate(-11deg);
+		}
+		52% {
+			transform: rotate(8deg);
+		}
+		72% {
+			transform: rotate(-5deg);
+		}
+		88% {
+			transform: rotate(2deg);
+		}
+	}
+	.sheet {
+		position: absolute;
+		left: 4px;
+		top: 62px;
+		width: 214px;
+		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
-		padding: 24px 24px 26px;
-		transform: rotate(-2deg);
-	}
-	.project strong {
-		font-family: var(--head);
-		font-size: 30px;
-		font-weight: 800;
-		letter-spacing: -0.02em;
-		line-height: 1.1;
-	}
-	.meta {
-		font-size: 14px;
-		color: var(--muted);
-	}
-	.bar {
-		margin-top: 12px;
-		height: 8px;
-		border-radius: 4px;
+		gap: 7px;
+		padding: 26px 16px 16px;
 		background: var(--paper);
-		overflow: hidden;
+		color: var(--bt-ink);
+		border: 3px solid var(--bt-ink);
+		box-shadow: 7px 8px 0 rgba(0, 0, 0, 0.35);
+		transform: rotate(-3deg);
 	}
-	.bar span {
-		display: block;
-		height: 100%;
-		border-radius: 4px;
+	.nail {
+		position: absolute;
+		left: 50%;
+		top: 7px;
+		width: 10px;
+		height: 10px;
+		margin-left: -5px;
 		background: var(--orange);
+		border: 3px solid var(--bt-ink);
 	}
-	.count {
-		font-size: 14px;
+	.sheet-kicker {
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--orange-deep);
+	}
+	.sheet-title {
+		font-family: var(--font-pixel);
+		font-size: 26px;
 		font-weight: 700;
-		color: var(--ink-2);
+		line-height: 1;
 	}
-	.lists {
-		margin-top: 10px;
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 8px;
-	}
-	.lists span {
+	.sheet-row {
 		display: flex;
-		justify-content: space-between;
-		gap: 8px;
-		padding: 9px 12px;
-		border-radius: 14px;
-		background: var(--field);
+		align-items: center;
+		gap: 9px;
+		padding-top: 7px;
+		border-top: 2px dashed #c9b88f;
 		font-size: 13.5px;
 		font-weight: 700;
 	}
-	.lists b {
-		font-weight: 600;
-		color: var(--muted);
+	.sheet-row i {
+		flex: none;
+		width: 12px;
+		height: 12px;
+		border: 3px solid var(--bt-ink);
+		background: var(--paper);
+	}
+	.sheet-row.done {
+		color: #8a7d76;
+		text-decoration: line-through;
+	}
+	.sheet-row.done i {
+		background: var(--orange);
+	}
+	.sheet-foot {
+		padding-top: 7px;
+		border-top: 2px dashed #c9b88f;
+		font-size: 12px;
+		font-weight: 700;
+		color: #5a4e5c;
 	}
 
-	/* The pager */
+	/* The list */
+	.try {
+		display: grid;
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+		gap: 22px;
+		align-items: start;
+	}
+	.list {
+		padding: 18px;
+	}
+	.list-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	.list-head h3 {
+		margin-top: 2px;
+		font-size: 30px;
+		font-weight: 700;
+	}
+	.count {
+		font-size: 14px;
+		font-weight: 800;
+	}
+	.rows {
+		margin-top: 12px;
+		display: flex;
+		flex-direction: column;
+	}
+	.rows li {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 46px;
+		border-top: 2px dashed #c9b88f;
+	}
+	.tick {
+		flex: none;
+		position: relative;
+		width: 22px;
+		height: 22px;
+		padding: 0;
+		border: 3px solid var(--bt-ink);
+		background: #fff;
+		cursor: pointer;
+	}
+	/* A bigger target than the box itself. */
+	.tick::after {
+		content: '';
+		position: absolute;
+		inset: -12px;
+	}
+	.tick.on {
+		background: var(--orange);
+		box-shadow: inset 0 0 0 3px var(--paper);
+	}
+	.row-title {
+		flex: 1;
+		min-width: 0;
+		font-size: 15.5px;
+		font-weight: 700;
+	}
+	.done .row-title {
+		color: #8a7d76;
+		text-decoration: line-through;
+	}
+	.due {
+		flex: none;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: #5a4e5c;
+	}
+	.avatar {
+		flex: none;
+		width: 26px;
+		height: 26px;
+		background: var(--bt-ink);
+		color: #f7a878;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 10.5px;
+		font-weight: 800;
+	}
+	.adder {
+		margin-top: 4px;
+		padding-top: 12px;
+		border-top: 2px dashed #c9b88f;
+		display: flex;
+		gap: 8px;
+	}
+	.adder input {
+		flex: 1;
+		min-width: 0;
+		height: 44px;
+		box-sizing: border-box;
+		padding: 0 12px;
+		border: 3px solid var(--bt-ink);
+		border-radius: 0;
+		background: #fff;
+		color: var(--bt-ink);
+		font-size: 15px;
+		font-weight: 600;
+	}
+	.adder input::placeholder {
+		color: #6f6470;
+	}
+	.adder button {
+		flex: none;
+	}
+	.ideas {
+		margin-top: 12px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		font-size: 13px;
+		font-weight: 700;
+		color: #5a4e5c;
+	}
+	.ideas button,
+	.presets button {
+		padding: 4px 9px;
+		border: 3px solid var(--bt-ink);
+		background: var(--tan);
+		color: var(--bt-ink);
+		font-size: 13px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.ideas button:hover,
+	.presets button:hover {
+		background: #f7c9a6;
+	}
+
+	/* The pager on its counter */
+	.counter {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 16px;
+		padding: 18px;
+		background: repeating-linear-gradient(90deg, var(--slate) 0 30px, var(--slate-deep) 30px 33px);
+		color: var(--cream);
+		border: 3px solid var(--bt-ink);
+		box-shadow: var(--hard);
+	}
+	.follows {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		font-size: 14px;
+		font-weight: 700;
+	}
+	.follows button,
+	.pill {
+		min-height: 34px;
+		padding: 0 10px;
+		border: 3px solid var(--bt-ink);
+		background: #55515f;
+		color: var(--cream);
+		font-size: 14px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.follows button:hover,
+	.pill:hover {
+		background: #676273;
+	}
+	.follows button.on {
+		background: var(--cream);
+		color: var(--bt-ink);
+	}
 	.device {
 		width: 100%;
 		max-width: 300px;
 		box-sizing: border-box;
-		padding: 14px 14px 12px;
-		border-radius: 22px;
-		background: var(--bt-ink);
+		padding: 12px 12px 10px;
+		background: #1c1b22;
+		border: 3px solid #0e0d12;
 		box-shadow:
-			0 1px 2px rgba(36, 36, 42, 0.08),
-			0 14px 34px rgba(36, 36, 42, 0.35);
-	}
-	.device--hero {
-		position: absolute;
-		right: -14px;
-		bottom: 0;
-		width: 270px;
-		transform: rotate(4deg);
+			inset 0 0 0 3px #45424f,
+			6px 6px 0 rgba(0, 0, 0, 0.4);
 	}
 	.screen {
-		min-height: 104px;
+		min-height: 100px;
 		box-sizing: border-box;
-		padding: 10px 12px 12px;
-		border-radius: 10px;
-		background: #111114;
+		padding: 8px 10px 10px;
+		background: #0b0b0e;
+		border: 3px solid #45424f;
 		color: #f1efeb;
 		font-family: var(--font-mono);
 		font-size: 12.5px;
@@ -928,37 +1273,34 @@
 		text-overflow: ellipsis;
 	}
 	.keys {
-		margin-top: 12px;
+		margin-top: 10px;
 		display: flex;
 		justify-content: center;
 		gap: 10px;
 	}
 	.keys > * {
 		width: 34px;
-		height: 10px;
+		height: 12px;
+		box-sizing: border-box;
 		padding: 0;
-		border: 0;
-		border-radius: 5px;
-		background: #4a4950;
+		border: 3px solid #0e0d12;
+		background: #6a6676;
 	}
 	.keys .mid {
-		background: var(--orange);
-	}
-	.keys button {
-		cursor: pointer;
-		/* A bigger target than the key itself. */
 		position: relative;
+		background: var(--orange);
+		cursor: pointer;
 	}
-	.keys button::after {
+	.keys .mid::after {
 		content: '';
 		position: absolute;
-		inset: -12px -6px;
+		inset: -14px -8px;
 	}
-	.keys button:hover {
+	.keys .mid:hover {
 		background: var(--orange-hi);
 	}
 	.device.buzzing {
-		animation: buzz 0.55s linear;
+		animation: buzz 0.55s steps(10);
 	}
 	@keyframes buzz {
 		0%,
@@ -975,215 +1317,12 @@
 			transform: translateX(4px) rotate(1.2deg);
 		}
 	}
-
-	/* Ring the bell: the app's dark rail, as a band */
-	.try-band {
-		position: relative;
-		overflow: hidden;
-		background: var(--bt-ink);
-		color: #fff;
-		padding: 64px 0 56px;
-	}
-	.blob {
-		position: absolute;
-		right: -160px;
-		bottom: -220px;
-		width: 560px;
-		height: 560px;
-		border-radius: 50%;
-		background: var(--orange);
-		opacity: 0.16;
-	}
-	.try-band .wrap {
-		position: relative;
-	}
-	.band-head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 6px 18px;
-	}
-	.band-head p {
-		color: #c9c8cf;
-		font-size: 16px;
-	}
-	.try {
-		margin-top: 28px;
-		display: grid;
-		grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-		gap: 22px;
-		align-items: start;
-	}
-	.list {
-		padding: 22px;
-		color: var(--bt-ink);
-	}
-	.list-head {
-		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 12px;
-	}
-	.list-head h3 {
-		margin-top: 2px;
-		font-size: 30px;
-		line-height: 1.1;
-	}
-	.rows {
-		margin-top: 14px;
-		display: flex;
-		flex-direction: column;
-	}
-	.rows li {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		min-height: 48px;
-		border-top: 1px solid var(--line);
-	}
-	.tick {
-		flex: none;
-		display: flex;
-		padding: 6px;
-		margin-left: -6px;
-		border: 0;
-		border-radius: 50%;
-		background: none;
-		cursor: pointer;
-	}
-	.row-title {
-		flex: 1;
-		min-width: 0;
-		font-size: 15.5px;
-		font-weight: 600;
-	}
-	.done .row-title {
-		color: var(--faint);
-		text-decoration: line-through;
-	}
-	.due {
-		flex: none;
-		font-size: 13px;
-		color: var(--muted);
-		font-variant-numeric: tabular-nums;
-	}
-	.avatar {
-		flex: none;
-		width: 28px;
-		height: 28px;
-		border-radius: 50%;
-		background: var(--bt-ink);
-		color: var(--peach);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 10.5px;
-		font-weight: 700;
-	}
-	.adder {
-		margin-top: 8px;
-		display: flex;
-		gap: 8px;
-	}
-	.adder input {
-		flex: 1;
-		min-width: 0;
-		height: 48px;
-		box-sizing: border-box;
-		padding: 0 16px;
-		border: 0;
-		border-radius: 16px;
-		background: var(--field);
-		color: var(--bt-ink);
-		font-size: 15px;
-	}
-	.adder input::placeholder {
-		color: var(--muted);
-	}
-	.adder button {
-		flex: none;
-		height: 48px;
-		padding: 0 20px;
-		border: 0;
-		border-radius: 16px;
-		background: var(--orange);
-		color: var(--bt-ink);
-		font-size: 15px;
-		font-weight: 700;
-		cursor: pointer;
-		box-shadow: 0 6px 16px rgba(242, 107, 29, 0.35);
-	}
-	.adder button:hover {
-		background: var(--orange-hi);
-	}
-	.ideas {
-		margin-top: 12px;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px;
-		font-size: 13px;
-		color: var(--muted);
-	}
-	.ideas button {
-		padding: 6px 12px;
-		border: 0;
-		border-radius: 999px;
-		background: var(--orange-soft);
-		color: var(--orange-text);
-		font-size: 13px;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	.ideas button:hover {
-		background: #fbd9c4;
-	}
-
-	.counter {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 18px;
-		padding: 22px;
-		border-radius: 26px;
-		background: rgba(255, 255, 255, 0.06);
-	}
-	.follows {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
-		font-size: 14px;
-		font-weight: 700;
-		color: #c9c8cf;
-	}
-	.follows button,
-	.pill {
-		height: 36px;
-		padding: 0 14px;
-		border: 0;
-		border-radius: 12px;
-		background: rgba(255, 255, 255, 0.1);
-		color: #fff;
-		font-size: 14px;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	.follows button:hover,
-	.pill:hover {
-		background: rgba(255, 255, 255, 0.18);
-	}
-	.follows button.on {
-		background: #fff;
-		color: var(--bt-ink);
-	}
 	.said {
 		min-height: 3em;
 		font-size: 14.5px;
+		font-weight: 600;
 		line-height: 1.5;
 		text-align: center;
-		color: #fff;
 	}
 	.controls {
 		display: flex;
@@ -1191,7 +1330,7 @@
 		gap: 12px;
 		font-size: 13px;
 		line-height: 1.45;
-		color: #c9c8cf;
+		color: #d5d0dc;
 	}
 	.pill {
 		flex: none;
@@ -1201,95 +1340,88 @@
 		color: var(--bt-ink);
 	}
 	.note {
-		margin-top: 18px;
 		font-size: 14px;
-		color: #c9c8cf;
+		color: #5a4e5c;
 	}
 
-	/* How a tower is stacked: each floor a little further in */
-	.shape {
-		padding: 72px 0;
-	}
+	/* The floors: each one a little further in, like stairs */
 	.floors {
-		margin-top: 28px;
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
 	}
 	.floors article {
 		margin-left: calc(var(--i) * 6%);
-		padding: 20px 24px 22px;
-		border-radius: 26px;
-		background: var(--card);
-		box-shadow: var(--shadow);
+		padding: 14px 16px 16px;
+		background: var(--paper);
+		color: var(--bt-ink);
+		border: 3px solid var(--bt-ink);
+		box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
 		display: grid;
 		grid-template-columns: 96px minmax(0, 0.7fr) minmax(0, 1.3fr);
-		gap: 8px 20px;
+		gap: 8px 18px;
 		align-items: baseline;
 	}
 	.tag {
 		justify-self: start;
-		padding: 3px 10px;
-		border-radius: 999px;
-		background: var(--orange-soft);
-		color: var(--orange-text);
-		font-size: 12px;
-		font-weight: 700;
+		padding: 2px 8px;
+		background: var(--orange);
+		border: 3px solid var(--bt-ink);
+		font-family: var(--font-pixel);
+		font-size: 15px;
+		font-weight: 600;
 	}
 	.floors h3 {
 		font-size: 21px;
-		line-height: 1.2;
 	}
 	.floors p {
 		font-size: 15px;
-		line-height: 1.6;
-		color: var(--ink-2);
+		line-height: 1.55;
+		color: var(--soft);
 	}
 
 	/* Pagers and the jingle editor */
-	.pagers {
-		padding: 72px 0;
-		background: var(--orange-soft);
-	}
 	.pagers-grid {
 		display: grid;
 		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-		gap: 48px;
-		align-items: center;
+		gap: 36px;
+		align-items: start;
+	}
+	.pagers-text h3 {
+		font-size: 26px;
 	}
 	.pagers-text > p {
-		margin-top: 14px;
-		font-size: 17px;
-		line-height: 1.65;
+		margin-top: 12px;
+		font-size: 16.5px;
+		line-height: 1.6;
 		max-width: 34em;
 	}
 	.ticks {
 		margin-top: 16px;
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 9px;
 	}
 	.ticks li,
 	.early li {
 		position: relative;
-		padding-left: 26px;
-		font-size: 15.5px;
-		line-height: 1.5;
+		padding-left: 28px;
+		font-size: 15px;
+		line-height: 1.45;
 	}
 	.ticks li::before,
 	.early li::before {
 		content: '';
 		position: absolute;
-		left: 2px;
-		top: 0.42em;
-		width: 12px;
-		height: 6px;
-		border-left: 3px solid var(--orange-text);
-		border-bottom: 3px solid var(--orange-text);
-		transform: rotate(-45deg);
+		left: 0;
+		top: 0.15em;
+		width: 10px;
+		height: 10px;
+		border: 3px solid var(--bt-ink);
+		background: var(--orange);
 	}
 	.editor {
-		padding: 22px;
+		padding: 18px;
 	}
 	.editor-head {
 		display: flex;
@@ -1298,169 +1430,171 @@
 		gap: 12px;
 	}
 	.editor-head h3 {
-		font-size: 22px;
-	}
-	.play {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		height: 40px;
-		padding: 0 16px;
-		border: 0;
-		border-radius: 14px;
-		background: var(--bt-ink);
-		color: #fff;
-		font-size: 14px;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	.play:hover {
-		background: var(--ink-2);
+		font-size: 24px;
 	}
 	.presets {
-		margin-top: 14px;
+		margin-top: 12px;
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
 	}
-	.presets button {
-		padding: 6px 12px;
-		border: 0;
-		border-radius: 999px;
-		background: var(--paper);
-		color: var(--ink-2);
-		font-size: 13px;
-		font-weight: 700;
-		cursor: pointer;
-	}
-	.presets button:hover {
-		background: var(--line);
-	}
 	.presets button.on {
 		background: var(--bt-ink);
-		color: #fff;
+		color: var(--cream);
 	}
 	.grid {
-		margin-top: 16px;
+		margin-top: 14px;
+		padding: 8px;
+		background: var(--bt-ink);
 		display: grid;
 		grid-template-columns: 26px repeat(16, minmax(0, 1fr));
-		gap: 4px;
+		gap: 3px;
 		align-items: center;
 	}
 	.note-name {
+		font-family: var(--font-mono);
 		font-size: 10.5px;
 		font-weight: 700;
-		color: var(--faint);
+		color: #b9b3c2;
 	}
 	.cell {
 		aspect-ratio: 1;
 		min-width: 0;
 		padding: 0;
 		border: 0;
-		border-radius: 5px;
-		background: var(--paper);
+		border-radius: 0;
+		background: #4a4654;
 		cursor: pointer;
 	}
 	.cell.beat {
-		background: #e4e1db;
+		background: #5d5969;
 	}
 	.cell:hover {
-		background: var(--peach);
+		background: #f7a878;
 	}
 	.cell.on {
 		background: var(--orange);
+		box-shadow: inset 0 0 0 2px #ffb27e;
 	}
 	.hint {
-		margin-top: 14px;
+		margin-top: 12px;
 		font-size: 13.5px;
 		line-height: 1.5;
-		color: var(--muted);
+		color: #5a4e5c;
 	}
 
-	/* Screenshots */
-	.screens {
-		padding: 72px 0;
-	}
+	/* Screenshots, framed in wood */
 	.screen-grid {
-		margin-top: 30px;
+		padding-top: 6px;
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 30px 24px;
+		gap: 24px 18px;
 	}
-	.shot {
-		padding: 6px;
-		border-radius: 20px;
-		background: var(--card);
-		box-shadow: var(--shadow);
+	figure {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
 	}
-	.shot img {
+	.frame {
+		padding: 8px;
+		background: var(--wood);
+		border: 3px solid var(--bt-ink);
+		box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+	}
+	.frame img {
 		display: block;
 		width: 100%;
 		height: auto;
-		border-radius: 15px;
+		box-sizing: border-box;
+		border: 3px solid var(--bt-ink);
+		background: #f1efeb;
 	}
 	figcaption {
-		margin-top: 14px;
-		padding: 0 6px;
+		padding: 8px 12px 10px;
+		background: var(--tan);
+		color: var(--bt-ink);
+		border: 3px solid var(--bt-ink);
 	}
 	figcaption h3 {
 		font-size: 19px;
 	}
 	figcaption p {
-		margin-top: 4px;
-		font-size: 15px;
-		line-height: 1.55;
-		color: var(--ink-2);
+		margin-top: 2px;
+		font-size: 14px;
+		line-height: 1.45;
+		color: var(--soft);
 	}
 
-	/* How it behaves */
-	.habits {
-		padding: 72px 0;
-		background: #e9e6e0;
-	}
-	.habit-grid {
-		margin-top: 28px;
+	/* House rules, pinned to a cork board */
+	.board {
+		padding: 22px 18px;
+		background: #c79a63;
+		border: 3px solid var(--bt-ink);
+		outline: 8px solid var(--wood);
+		outline-offset: -11px;
+		box-shadow: var(--hard);
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 16px;
+		gap: 14px;
 	}
-	.habit-grid article {
-		padding: 22px 22px 24px;
+	.board article {
+		position: relative;
+		padding: 20px 14px 14px;
+		background: var(--paper);
+		border: 3px solid var(--bt-ink);
+		box-shadow: 3px 3px 0 rgba(44, 36, 48, 0.35);
 	}
-	.habit-grid h3 {
-		font-size: 20px;
-		line-height: 1.2;
+	.board article:nth-child(3n + 2) {
+		background: #fde9dc;
 	}
-	.habit-grid p {
-		margin-top: 8px;
-		font-size: 15px;
-		line-height: 1.6;
-		color: var(--ink-2);
+	.board article:nth-child(3n) {
+		background: #fff1bd;
+	}
+	.pin {
+		position: absolute;
+		left: 50%;
+		top: -6px;
+		width: 8px;
+		height: 8px;
+		margin-left: -7px;
+		background: var(--orange);
+		border: 3px solid var(--bt-ink);
+	}
+	.board h3 {
+		font-size: 19px;
+	}
+	.board p {
+		margin-top: 6px;
+		font-size: 14.5px;
+		line-height: 1.5;
+		color: var(--soft);
 	}
 
-	/* Quick start */
-	.start {
-		padding: 72px 0;
-	}
+	/* The ground floor */
 	.start-grid {
 		display: grid;
 		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-		gap: 40px;
+		gap: 28px;
 		align-items: start;
 	}
-	.start-grid > div > p {
-		margin-top: 12px;
-		font-size: 16.5px;
-		line-height: 1.65;
+	.start-grid h3 {
+		font-size: 22px;
+	}
+	.start-grid > div:first-child > p {
+		margin-top: 8px;
+		font-size: 15.5px;
+		line-height: 1.6;
 	}
 	.terminal {
-		margin-top: 20px;
-		padding: 18px 20px;
-		border-radius: 20px;
-		background: var(--bt-ink);
+		margin-top: 14px;
+		padding: 14px 16px;
+		background: #1a141d;
+		border: 3px solid var(--bt-ink);
+		box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
 		color: #ecebef;
 		font-family: var(--font-mono);
-		font-size: 13.5px;
+		font-size: 13px;
 		line-height: 1.9;
 		overflow-x: auto;
 		white-space: nowrap;
@@ -1470,49 +1604,43 @@
 		margin-right: 8px;
 	}
 	.comment {
-		color: #a9a8af;
+		color: #a9a2b0;
 	}
 	.comment.gap {
 		margin-top: 10px;
 	}
 	.early {
-		padding: 24px;
-	}
-	.early h3 {
-		font-size: 20px;
+		padding: 18px;
+		color: var(--bt-ink);
 	}
 	.early ul {
 		margin-top: 12px;
 		display: flex;
 		flex-direction: column;
-		gap: 8px;
+		gap: 9px;
 	}
 	.early p {
-		margin-top: 20px;
+		margin-top: 18px;
 		font-weight: 800;
 	}
 	.early .later li::before {
-		width: 10px;
-		height: 0;
-		top: 0.7em;
-		border-left: 0;
-		border-bottom: 3px solid var(--peach);
-		transform: none;
+		background: var(--paper);
 	}
-
-	footer {
-		background: var(--bt-ink);
-	}
-	footer p {
-		padding: 26px 28px 30px;
+	.plaque {
+		align-self: center;
+		margin-top: 14px;
+		padding: 12px 20px;
+		background: var(--orange);
+		color: var(--bt-ink);
+		border: 3px solid var(--bt-ink);
+		box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+		font-family: var(--font-pixel);
+		font-size: 18px;
+		font-weight: 600;
 		text-align: center;
-		font-family: var(--head);
-		font-size: 17px;
-		font-weight: 700;
-		color: var(--peach);
 	}
 
-	@media (max-width: 980px) {
+	@media (max-width: 900px) {
 		.hero-inner,
 		.try,
 		.pagers-grid,
@@ -1520,11 +1648,8 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.screen-grid,
-		.habit-grid {
+		.board {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-		.hero-inner {
-			padding-top: 84px;
 		}
 		.floors article {
 			grid-template-columns: minmax(0, 1fr);
@@ -1533,41 +1658,29 @@
 	}
 	@media (max-width: 620px) {
 		h1 {
-			font-size: 40px;
-		}
-		h2 {
-			font-size: 28px;
+			font-size: 36px;
 		}
 		.tagline {
-			font-size: 32px;
+			font-size: 22px;
 		}
 		.screen-grid,
-		.habit-grid {
+		.board {
 			grid-template-columns: minmax(0, 1fr);
 		}
-		.wrap,
-		.hero-inner {
-			padding-left: 18px;
-			padding-right: 18px;
+		.prop {
+			height: 360px;
 		}
-		.back {
-			left: 18px;
+		.bell svg {
+			width: 180px;
+			height: auto;
 		}
-		.device--hero {
-			right: 0;
-			width: 240px;
-		}
-		.list,
-		.counter,
-		.editor {
-			padding: 16px;
-		}
-		.adder button {
-			padding: 0 14px;
+		.sheet {
+			width: 190px;
 		}
 		.grid {
 			grid-template-columns: 22px repeat(16, minmax(0, 1fr));
 			gap: 2px;
+			padding: 6px;
 		}
 		.controls {
 			flex-direction: column;
@@ -1575,7 +1688,8 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.device.buzzing {
+		.device.buzzing,
+		.bell.swing {
 			animation: none;
 		}
 	}

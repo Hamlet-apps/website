@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-W, H = 84, 138
+W, H = 104, 138
 INK = (44, 36, 48, 255)
 WALL, WALL_SHADE, WALL_LINE, WALL_SHADE_LINE = (246, 240, 228, 255), (214, 204, 188, 255), (228, 219, 203, 255), (194, 183, 166, 255)
 STONE, STONE_D, STONE_L = (170, 166, 158, 255), (126, 122, 118, 255), (206, 201, 193, 255)
@@ -179,22 +179,50 @@ d.line([(CX, 0), (CX, 5)], fill=INK)
 d.rectangle([CX - 1, 4, CX + 1, 6], fill=BRASS, outline=INK)
 poly([(CX + 1, 0), (CX + 8, 1), (CX + 1, 3)], ORANGE)
 
-# ---- the hanging sign, like the other open buildings have ----------------------------------
-sx, sy = 62, 84
-d.rectangle([sx + 11, sy, sx + 12, sy + 36], fill=WOOD, outline=None)
-d.line([(sx + 10, sy), (sx + 10, sy + 36)], fill=INK), d.line([(sx + 13, sy), (sx + 13, sy + 36)], fill=INK)
-d.line([(sx + 10, sy + 37), (sx + 13, sy + 37)], fill=INK)
-d.rectangle([sx, sy, sx + 13, sy + 1], fill=WOOD_D, outline=None)
-d.line([(sx - 1, sy - 1), (sx + 13, sy - 1)], fill=INK), d.line([(sx - 1, sy + 2), (sx + 9, sy + 2)], fill=INK)
-px(sx - 1, sy, INK), px(sx - 1, sy + 1, INK)
-px(sx + 2, sy + 3, INK), px(sx + 7, sy + 3, INK)
-d.rectangle([sx - 2, sy + 4, sx + 11, sy + 17], fill=CREAM, outline=INK)
-d.rectangle([sx, sy + 6, sx + 9, sy + 15], fill=ORANGE)
-# the emblem: a little tower with an arch
-for y, row in enumerate(['....XX....', '...XXXX...', '..XXXXXX..', '..XXXXXX..', '..XX..XX..', '..X....X..', '..X....X..', '.XXXXXXXX.']):
+# ---- the hanging sign, the size the Town Hall's and the Pavilion's are --------------------
+PX, SY = 97, 72                                               # the post, and the top of its arm
+d.rectangle([PX, SY, PX + 2, SY + 50], fill=WOOD, outline=None)
+d.line([(PX - 1, SY), (PX - 1, SY + 50)], fill=INK), d.line([(PX + 3, SY), (PX + 3, SY + 50)], fill=INK)
+d.line([(PX - 1, SY + 51), (PX + 3, SY + 51)], fill=INK)
+d.line([(PX + 2, SY + 1), (PX + 2, SY + 50)], fill=WOOD_D)
+d.rectangle([PX - 32, SY, PX + 3, SY + 2], fill=WOOD, outline=None)       # the arm
+d.line([(PX - 33, SY - 1), (PX + 3, SY - 1)], fill=INK), d.line([(PX - 33, SY + 3), (PX - 1, SY + 3)], fill=INK)
+d.line([(PX - 33, SY), (PX - 33, SY + 2)], fill=INK)
+d.line([(PX - 32, SY + 2), (PX - 1, SY + 2)], fill=WOOD_D)
+for k in range(1, 8):                                          # a brace in the corner
+    px(PX - 1 - k, SY + 3 + 8 - k, WOOD_D), px(PX - 2 - k, SY + 3 + 8 - k, INK)
+for x in (PX - 27, PX - 10):                                   # two links of chain
+    px(x, SY + 4, INK), px(x, SY + 5, INK)
+
+# the board: the app's orange tile with its tower, redrawn small
+BX, BY, BS = PX - 31, SY + 6, 26
+d.rounded_rectangle([BX, BY, BX + BS - 1, BY + BS - 1], radius=5, fill=ORANGE, outline=INK)
+d.line([(BX + 5, BY + 1), (BX + BS - 6, BY + 1)], fill=ORANGE_L)
+d.line([(BX + 5, BY + BS - 2), (BX + BS - 6, BY + BS - 2)], fill=ORANGE_D)
+LOGO = [
+    '........XX........',
+    '.......XXXX.......',
+    '......XXXXXX......',
+    '.....XXXXXXXX.....',
+    '....XXXXXXXXXX....',
+    '...XXXXXXXXXXXX...',
+    '....XXXXXXXXXX....',
+    '....XXX....XXX....',
+    '....XX......XX....',
+    '....XX..XX..XX....',
+    '....XX.XXXX.XX....',
+    '....XX.XXXX.XX....',
+    '....XX.XXXX.XX....',
+    '....XX..XX..XX....',
+    '....XX......XX....',
+    '....XX......XX....',
+    '...XXXXXXXXXXXX...',
+    '...XXXXXXXXXXXX...',
+]
+for y, row in enumerate(LOGO):
     for x, ch in enumerate(row):
         if ch == 'X':
-            px(sx + x, sy + 7 + y, SLATE_D)
+            px(BX + 4 + x, BY + 4 + y, SLATE_D)
 
 out = Path(__file__).resolve().parent.parent / 'static' / 'img' / 'village' / 'bell-tower.png'
 img.save(out)
