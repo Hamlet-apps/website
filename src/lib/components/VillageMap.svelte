@@ -2,6 +2,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { pushState } from '$app/navigation';
 	import { page } from '$app/state';
+	import BellTower from '#lib/buildings/BellTower.svelte';
 	import Pavilion from '#lib/buildings/Pavilion.svelte';
 	import PostOffice from '#lib/buildings/PostOffice.svelte';
 	import Switchboard from '#lib/buildings/Switchboard.svelte';
@@ -37,12 +38,12 @@
 	}[] = [
 		{
 			id: 'bt',
-			label: 'Bell Tower, under construction',
+			label: 'Bell Tower, shared to-do lists and pagers',
 			img: 'bell-tower',
-			x: 1365,
-			y: 375,
-			w: 165,
-			h: 288
+			x: 1350,
+			y: 243,
+			w: 312,
+			h: 414
 		},
 		{
 			id: 'th',
@@ -93,6 +94,7 @@
 	];
 
 	const openSigns = [
+		{ building: 'bell-tower', name: 'Bell Tower', kind: 'To-do lists and pagers', x: 1262, y: 452 },
 		{ building: 'town-hall', name: 'Town Hall', kind: 'Volunteer management', x: 1000, y: 478 },
 		{ building: 'pavilion', name: 'Pavilion', kind: 'Restaurant management', x: 1770, y: 586 },
 		{
@@ -136,8 +138,10 @@
 		return { ...wire, d };
 	});
 
+	// The Bell Tower's bells: rings spread from the belfry, in map pixels.
+	const rings = { x: 1440, y: 381, delays: [0, -0.45, -0.9] };
+
 	const comingSoonSigns = [
-		{ name: 'Bell Tower', x: 1447, y: 366 },
 		{ name: 'Bank', x: 1776, y: 968 },
 		{ name: 'Gatehouse', x: 1437, y: 1174 }
 	];
@@ -372,6 +376,15 @@
 					</svg>
 				</div>
 			{/each}
+			{#each rings.delays as delay (delay)}
+				<div
+					class="ring"
+					aria-hidden="true"
+					style:left="{rings.x}px"
+					style:top="{rings.y}px"
+					style:animation-delay="{delay}s"
+				></div>
+			{/each}
 			<div class="windmill" aria-hidden="true"></div>
 			{#each villagers as [x, y, duration, delay], i (i)}
 				<div
@@ -484,6 +497,10 @@
 	{:else if showing === 'sb'}
 		<Window label="Switchboard" size="large" onclose={close}>
 			<Switchboard embedded />
+		</Window>
+	{:else if showing === 'bt'}
+		<Window label="Bell Tower" size="large" onclose={close}>
+			<BellTower embedded />
 		</Window>
 	{:else if showing === 'po'}
 		<Window label="Post Office" size="large" onclose={close}>
@@ -712,7 +729,33 @@
 			translate: 0 3px;
 		}
 	}
-	.paused :is(.ship, .windmill, .villager, .call, .plane, .plane svg) {
+	/* The Bell Tower's bells ring every few seconds. */
+	.ring {
+		position: absolute;
+		width: 60px;
+		height: 60px;
+		margin: -30px 0 0 -30px;
+		border: 6px solid #f26b1d;
+		border-radius: 50%;
+		opacity: 0;
+		pointer-events: none;
+		animation: ring 6s steps(36) infinite;
+	}
+	@keyframes ring {
+		0% {
+			scale: 0.4;
+			opacity: 0;
+		}
+		4% {
+			opacity: 0.9;
+		}
+		30%,
+		100% {
+			scale: 3.4;
+			opacity: 0;
+		}
+	}
+	.paused :is(.ship, .windmill, .villager, .call, .plane, .plane svg, .ring) {
 		animation-play-state: paused;
 	}
 
@@ -985,6 +1028,7 @@
 			animation: none;
 		}
 		.call,
+		.ring,
 		.plane {
 			display: none;
 		}

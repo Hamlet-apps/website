@@ -3,7 +3,7 @@
  * Shared by the form and the server endpoint, so both apply the same rules.
  */
 
-export type AppId = 'th' | 'pv' | 'sb' | 'po' | 'web';
+export type AppId = 'th' | 'pv' | 'sb' | 'po' | 'bt' | 'web';
 
 export interface FeedbackApp {
 	name: string;
@@ -120,6 +120,27 @@ export const apps: Record<AppId, FeedbackApp> = {
 			]
 		}
 	},
+	bt: {
+		name: 'Bell Tower',
+		areas: [
+			'My tasks',
+			'Projects and lists',
+			'A task',
+			'Pagers and jingles',
+			'Connected apps',
+			'Settings and people',
+			'Signing in',
+			'Somewhere else'
+		],
+		example: {
+			title: 'Kitchen pager does not buzz for a task added from the list',
+			doing:
+				'I added “Refill the sour cream station” to the Kitchen list, which the Kitchen pager follows.',
+			happened: 'The task showed up on the pager’s screen, but it never played its jingle.',
+			expected: 'The pager plays the new-task jingle once',
+			steps: ['Open a list that a pager follows', 'Add a task', 'Wait for the pager to check in']
+		}
+	},
 	web: {
 		name: 'this website',
 		areas: [
@@ -214,6 +235,7 @@ export const appSlugs: Record<AppId, string> = {
 	pv: 'pavilion',
 	sb: 'switchboard',
 	po: 'post-office',
+	bt: 'bell-tower',
 	web: 'website'
 };
 

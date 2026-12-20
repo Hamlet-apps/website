@@ -1069,7 +1069,7 @@
 						</h3>
 						<span
 							style="font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; background: #EBDDB8; color: #5A4028; padding: 4px 8px"
-							>Bell Tower is in progress</span
+							>Bell Tower is an early build</span
 						>
 					</div>
 					<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #3B323D">

@@ -1,6 +1,6 @@
 <script lang="ts">
 	interface Props {
-		building: 'town-hall' | 'pavilion' | 'switchboard' | 'post-office';
+		building: 'town-hall' | 'pavilion' | 'switchboard' | 'post-office' | 'bell-tower';
 		size?: number;
 	}
 
@@ -35,6 +35,16 @@
 			<circle cx="19" cy="19" r="6.5" />
 			<circle cx="45" cy="45" r="6.5" />
 			<path d="M24.500 23.500C35 26.500 29 41.500 39.500 44" />
+		</g>
+	{:else if building === 'bell-tower'}
+		<!-- A tower with a bell in its arch. -->
+		<rect width="64" height="64" rx="17" fill="#f26b1d" />
+		<g fill="#24242a" transform="scale(0.5333)">
+			<polygon points="28,46 60,16 92,46" />
+			<path fill-rule="evenodd" d="M34 46 H86 V96 H34 Z M46 88 V64 A14 14 0 0 1 74 64 V88 Z" />
+			<path d="M52 78 Q52 63 60 63 Q68 63 68 78 L71 81 H49 Z" />
+			<circle cx="60" cy="85" r="2.5" />
+			<rect x="26" y="94" width="68" height="9" rx="2" />
 		</g>
 	{:else if building === 'post-office'}
 		<!-- A sealed envelope. -->

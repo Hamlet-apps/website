@@ -75,7 +75,7 @@
 		{
 			icon: 'hammer',
 			title: 'Always under construction',
-			text: 'New buildings go up as real organizations need them. Bell Tower is in progress. Bank and Gatehouse are staked out.'
+			text: 'New buildings go up as real organizations need them. Bell Tower is the newest. Bank and Gatehouse are staked out.'
 		}
 	];
 
@@ -86,7 +86,6 @@
 		},
 		{
 			who: 'Bell Tower',
-			status: 'In progress',
 			text: 'The prep checklist and day-of tasks reach the right roles.'
 		},
 		{
@@ -144,8 +143,8 @@
 				{#each ideaCards as c (c.title)}{@render card(c)}{/each}
 			</div>
 			<p class="prose">
-				Four buildings are open today, Town Hall, Pavilion, Switchboard and Post Office, and three
-				more are going up. Close this window and click a building to look inside.
+				Five buildings are open today, Town Hall, Pavilion, Switchboard, Post Office and Bell Tower,
+				and two more are going up. Close this window and click a building to look inside.
 			</p>
 		{:else if tab === 'how'}
 			<h3>How the village works</h3>
@@ -166,9 +165,7 @@
 					</li>
 				{/each}
 			</ol>
-			<p class="note">
-				Bell Tower and Bank aren't open yet, so those steps are the plan, not today.
-			</p>
+			<p class="note">Bank isn't open yet, so that step is the plan, not today.</p>
 		{:else if tab === 'host'}
 			<h3>Run it on your own server</h3>
 			<p class="lede">

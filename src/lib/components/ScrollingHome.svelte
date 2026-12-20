@@ -5,7 +5,7 @@
 	import { faq, links, upcomingBuildings } from '#lib/content.ts';
 
 	const sceneAlt =
-		'The Hamlet village on its island: Town Hall with a clock tower, the Pavilion tavern, cottages, a windmill, a boat at the dock, and the Post Office, a giant red pillar box, on the headland.';
+		'The Hamlet village on its island: Town Hall with a clock tower, the Pavilion tavern, cottages, a windmill, a boat at the dock, the Bell Tower behind the square, and the Post Office, a giant red pillar box, on the headland.';
 
 	let innerWidth = $state<number>();
 	let innerHeight = $state<number>();
@@ -237,6 +237,30 @@
 					</a>
 				</div>
 			</article>
+			<article id="bell-tower" class="building building--bell-tower">
+				<div class="building-head">
+					<Emblem building="bell-tower" />
+					<div>
+						<h3>Bell Tower</h3>
+						<p class="kind">To-do lists and pagers · early build</p>
+					</div>
+				</div>
+				<p class="pitch">
+					Shared to-do lists for events and for every day. A project holds a list for each team,
+					everyone sees what is theirs, and a small pager on the counter buzzes when a task lands.
+				</p>
+				<ul class="arrow-list">
+					<li>Projects with a planning list and a list for each role</li>
+					<li>Pagers that follow a list, one section or one person</li>
+					<li>Daily checklists that start fresh each night</li>
+					<li>Tasks sent in by Town Hall and Pavilion</li>
+				</ul>
+				<div>
+					<a class="btn btn--lg btn--orange" href="/bell-tower">
+						Visit Bell Tower <span aria-hidden="true">→</span>
+					</a>
+				</div>
+			</article>
 		</div>
 	</section>
 
@@ -294,6 +318,7 @@
 				<a href="#pavilion">Pavilion</a>
 				<a href="#switchboard">Switchboard</a>
 				<a href="#post-office">Post Office</a>
+				<a href="#bell-tower">Bell Tower</a>
 				<a href="#self-host">Self-host</a>
 				<a href={links.github}>GitHub</a>
 				<a href="/feedback">Give feedback</a>
@@ -616,6 +641,20 @@
 	.btn--teal {
 		background: #0b7a85;
 		color: #fff;
+	}
+	/* Bell Tower is the app's own rail: near-black, with the orange blob in the corner. */
+	.building--bell-tower {
+		background:
+			radial-gradient(circle at 100% 100%, rgba(242, 107, 29, 0.32) 0 120px, transparent 121px),
+			#24242a;
+		color: #fff;
+	}
+	.building--bell-tower .kind {
+		color: #f7a878;
+	}
+	.btn--orange {
+		background: #f26b1d;
+		color: #24242a;
 	}
 	.btn--pink {
 		background: #ff4f8b;

@@ -12,7 +12,7 @@ ART = Path(__file__).resolve().parent.parent / 'static' / 'img' / 'village'
 
 # Back to front, as on the map.
 BUILDINGS = [
-    ('bell-tower', 455, 125),
+    ('bell-tower', 450, 81),
     ('town-hall', 288, 141),
     ('pavilion', 504, 125),
     ('bank', 547, 325),

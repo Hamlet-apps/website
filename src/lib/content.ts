@@ -8,20 +8,13 @@ export const links = {
 };
 
 export interface UpcomingBuilding {
-	id: 'bt' | 'bk' | 'gt';
+	id: 'bk' | 'gt';
 	name: string;
 	status: 'In progress' | 'Planned';
 	blurb: string;
 }
 
 export const upcomingBuildings: UpcomingBuilding[] = [
-	{
-		id: 'bt',
-		name: 'Bell Tower',
-		status: 'In progress',
-		blurb:
-			'Task lists that plug into every building, from planning a big event to day-of checklists for each role.'
-	},
 	{
 		id: 'bk',
 		name: 'Bank',
@@ -65,7 +58,7 @@ export const faq: Question[] = [
 export const guidebookFaq: Question[] = [
 	{
 		q: "What's coming next?",
-		a: 'Bell Tower, for task lists, is in progress. Bank, for loyalty points, and Gatehouse, for one sign-in across the village, are planned.'
+		a: 'Bank, for loyalty points, and Gatehouse, for one sign-in across the village, are planned.'
 	},
 	{
 		q: 'Can someone host it for me?',
